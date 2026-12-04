@@ -8,6 +8,7 @@ from .hybrid import (
     RouteExample,
     RouteLabel,
     RouteRank,
+    load_route_descriptions,
     load_route_examples,
 )
 from .llm_evaluator import (
@@ -49,6 +50,7 @@ __all__ = [
     "SafetyContext",
     "SafetyDecision",
     "SafetyDecisionCode",
+    "load_route_descriptions",
     "load_route_examples",
     "build_openai_route_evaluator",
     "build_operational_route_gateway",

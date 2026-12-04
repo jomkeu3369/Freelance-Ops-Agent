@@ -32,7 +32,7 @@ def _parser() -> argparse.ArgumentParser:
     replay = commands.add_parser("operational-replay")
     replay.add_argument("--ab-report", default="reports/2026-08-11-a1-vs-luna/router_ab.json")
     replay.add_argument(
-        "--hybrid-report", default="reports/2026-08-13-hybrid-rrf/hybrid_router_evaluation.json"
+        "--hybrid-report", default="reports/2026-12-04-hybrid-rrf/hybrid_router_evaluation.json"
     )
     replay.add_argument("--train", default="../../agent/resources/routing/examples.jsonl")
     replay.add_argument("--validation", default="data/generated-v1/validation.jsonl")

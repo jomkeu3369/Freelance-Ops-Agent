@@ -40,9 +40,11 @@ Client / SDK
 | 실험                       | 관찰                                                                     | 플랫폼 결정                                               |
 | -------------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------- |
 | LiquidAI A1 vs Luna        | A1 p50 `21.7ms`, macro-F1 `0.522`; Luna p50 `2040.5ms`, macro-F1 `0.688` | 빠른 A1을 운영 승격하지 않고 shadow 후보로 유지           |
-| BM25+encoder RRF           | macro-F1 `0.488`, `HUMAN_REQUIRED` recall `0.20`                         | local agreement를 자동 실행 근거로 사용하지 않음          |
+| BM25+encoder RRF           | macro-F1 `0.614`, `HUMAN_REQUIRED` recall `0.90`, `REACT_AGENT` F1 `0.00` | local agreement를 자동 실행 근거로 사용하지 않음          |
 | Hybrid RAG Top-5           | Recall@5 `0.87`, local accept precision `0.75`                           | local verifier는 reranking 신호, 최종 허용은 LLM verifier |
 | Provider failure injection | 연속 실패 후 circuit open, 다음 호출 차단                                | 장애 확산과 retry storm 억제                              |
+
+BM25+encoder RRF 수치는 2026-12-04에 정정했다. 기존 macro-F1 `0.488`, recall `0.20`은 학습과 다른 route 설명을 encoder에 입력한 [평가 오류](../testing/hybrid-router-standalone-evaluation.md#2026-12-04-정정)였다.
 
 ## 적용을 보류한 항목
 

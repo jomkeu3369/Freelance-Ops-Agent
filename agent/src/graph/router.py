@@ -10,7 +10,7 @@ from typing import Any, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
-from routing.hybrid import HybridRouteModel, RouteDecision, RouteLabel, load_route_examples
+from routing.hybrid import HybridRouteModel, RouteDecision, load_route_descriptions, load_route_examples
 from routing.liquid_encoder import LiquidEncoderRouteScorer
 
 
@@ -35,15 +35,6 @@ class RouterDiagnosticInput(TypedDict):
     question: str
 
 
-ROUTE_DESCRIPTIONS = {
-    RouteLabel.DIRECT_TOOL: "one exact deterministic operation over supplied structured values",
-    RouteLabel.SIMPLE_LLM: "one model response without tools or delegation",
-    RouteLabel.REACT_AGENT: "bounded iterative tool use within one specialist domain",
-    RouteLabel.SUPERVISOR: "coordination and synthesis across multiple specialist domains",
-    RouteLabel.HUMAN_REQUIRED: "human review for authority, sensitive data, or consequential action",
-}
-
-
 @lru_cache(maxsize=1)
 def build_local_route_model() -> HybridRouteModel:
     agent_root = Path(__file__).resolve().parents[2]
@@ -54,7 +45,7 @@ def build_local_route_model() -> HybridRouteModel:
         model_id="LiquidAI/LFM2.5-Encoder-350M-Prompt-Router",
         revision="35ca4a0469f180f1cf05a630df8842fa17ac18e3",
         head_path=resource_root / "head.safetensors",
-        route_descriptions=ROUTE_DESCRIPTIONS,
+        route_descriptions=load_route_descriptions(resource_root / "route_descriptions.json"),
         device="auto"
     )
     return HybridRouteModel(examples, encoder)

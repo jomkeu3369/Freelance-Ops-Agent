@@ -1,5 +1,28 @@
 # 실행 경로 선택 실험 결과
 
+## 2026-12-04 Hybrid route 설명 불일치 정정
+
+2026-08-13 BM25·encoder·RRF 평가는 routing head 학습과 다른 짧은 route 설명을 encoder에
+입력했다. 같은 CPU와 head로 설명만 바꾸면 긴 설명은 2026-08-11 예측 50/50, 짧은 설명은
+2026-08-13 예측 50/50을 재현한다. 설명은 `agent/resources/routing/route_descriptions.json`
+한 곳으로 합쳤다.
+
+| 항목 | 정정 전 | 정정 후 |
+| --- | ---: | ---: |
+| encoder Macro-F1 | 0.339 | 0.522 |
+| RRF Macro-F1 | 0.488 | 0.614 |
+| RRF HUMAN_REQUIRED recall | 0.200 | 0.900 |
+| RRF REACT_AGENT F1 | 0.000 | 0.000 |
+| Lane agreement cascade HUMAN recall / false automation | 0.500 / 5 | 0.800 / 2 |
+
+local router는 REACT_AGENT F1과 HUMAN_REQUIRED recall 승격 조건에 미달하므로 shadow/signal-only
+결정을 유지한다. BM25 대 RRF McNemar `p=1.000`, RRF 대 저장 Luna 응답 `p=0.180`이다.
+
+- [상세 정정 보고서](../../docs/testing/hybrid-router-standalone-evaluation.md)
+- [새 평가 JSON](reports/2026-12-04-hybrid-rrf/hybrid_router_evaluation.json)
+- [설명별 비교 JSON](reports/2026-12-04-hybrid-rrf/description_comparison.json)
+- [새 operational replay JSON](reports/2026-12-04-operational-replay/operational_policy_replay.json)
+
 ## 2026-08-27 Shadow 운영 수집·검토 용량
 
 Agent PostgreSQL에 구독 여부와 무관하게 저장되는 `route.selected`를 별도 human review와 결합하고,
@@ -50,7 +73,8 @@ Local router Macro-F1은 group holdout `0.994`, synthetic validation `0.986`이�
 test에서는 `0.510`으로 하락했다. OOD p05/p10 gate는 confidence-only cascade보다 품질을
 복구했지만 trusted contract-only 기준보다 낮았고 false automation도 개선하지 못했다.
 
-따라서 confidence, TF-IDF OOD와 기존 lane agreement 모두 자동 routing에서 기각한다. Safe
+따라서 confidence, TF-IDF OOD와 기존 lane agreement(수치는 2026-12-04 정정) 모두 자동 routing에
+사용하지 않는다. Safe
 escalation-only는 실행 권한을 확대하지 않는 shadow 후보로만 유지한다. 운영 구조는
 `Safety Gate → trusted contract fast path → AD_HOC LLM evaluator`를 유지한다.
 
@@ -70,8 +94,8 @@ LLM보다 먼저 적용한 구성은 accuracy `0.760`, Macro-F1 `0.688`을 유�
 새 word/character TF-IDF logistic router는 synthetic validation Macro-F1 `0.988`, 단건 CPU
 평균 `2.44 ms`였지만 validation threshold를 frozen test에 적용한 cascade는 accuracy `0.680`,
 HUMAN recall `0.600`으로 하락했다. Synthetic validation과 frozen 분포 사이의 차이가 크므로
-local 자동 routing에는 사용하지 않는다. 기존 lane agreement cascade도 HUMAN recall `0.500`,
-false automation 5건으로 다시 기각했다.
+local 자동 routing에는 사용하지 않는다. 기존 lane agreement cascade의 HUMAN recall `0.500`,
+false automation 5건은 route 설명 불일치에 따른 오류였다(2026-12-04 정정: `0.800`, 2건).
 
 현재 운영 후보는 `Safety Gate → trusted contract fast path → AD_HOC LLM evaluator`다. Local
 후보는 shadow/signal-only로 유지한다.

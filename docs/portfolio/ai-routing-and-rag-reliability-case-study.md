@@ -1,7 +1,7 @@
 # RAG Answerability와 Agent Routing 신뢰성 개선
 
 > 상태: V2 prototype 구현 및 오프라인 평가 완료, 운영 데이터 기반 재검증 예정\
-> 기간: 2026-08-10 ~ 2026-08-13\
+> 기간: 2026-08-10 ~ 2026-08-13, BM25·encoder·RRF 수치 정정 2026-12-04\
 > 키워드: RAG, pgvector, BM25, RRF, OpenAI embedding, cross-encoder, LiquidAI encoder, LangGraph, LLM evaluator, fail-closed, prompt security
 
 ## 1. 포트폴리오 요약
@@ -17,6 +17,8 @@ Routing: Safety/Authority Gate → 모든 통과 요청 LLM route evaluation
 ```
 
 핵심 성과는 모델을 억지로 도입한 것이 아니라, 실패 비용이 큰 AI 의사결정을 평가 지표와 ADR로 통제하고 검증되지 않은 자동화를 차단한 것이다.
+
+> **2026-12-04 정정:** 2026-08-13의 BM25·encoder·RRF 평가는 routing head 학습과 다른 짧은 route 설명을 encoder에 입력했다. 학습 설명으로 다시 실행해 encoder Macro-F1은 `0.339 → 0.522`, RRF는 `0.488 → 0.614`, RRF `HUMAN_REQUIRED` recall은 `0.20 → 0.90`으로 바로잡았다. "두 lane이 위험 요청 3건에 같은 오답을 냈다"는 해석은 철회한다. `REACT_AGENT` F1은 `0.000` 그대로이며 local router를 결정권자로 쓰지 않는 결론은 유지한다. 원인과 정정 전후 비교는 [Hybrid Router 단독 평가](../testing/hybrid-router-standalone-evaluation.md#2026-12-04-정정)에 있다.
 
 ## 2. 문제 정의
 
@@ -47,8 +49,8 @@ Routing: Safety/Authority Gate → 모든 통과 요청 LLM route evaluation
 |    3 | question과 chunk를 함께 읽는 local verifier가 개선한다             | KLUE QA reader와 `klue/roberta-small` cross-encoder 학습 | 기존보다 개선됐지만 FAR·accept precision 기준 미달                                    |
 |    4 | Dense+BM25 RRF와 selective threshold가 LLM 호출을 줄일 수 있다     | Top-3/5/10 retrieval, Wilson upper bound 기반 threshold  | Top-5 retrieval은 개선됐지만 local accept precision `0.75`로 최종 허용 불가           |
 |    5 | 경량 encoder router가 LLM route 비용을 대체할 수 있다              | LiquidAI A0/A1과 GPT-5.6 Luna 비교                       | A1 macro-F1 `0.522`, Luna `0.688`; A1 단독 운영 기각                                  |
-|    6 | BM25와 encoder의 약점을 RRF가 상호 보완한다                        | 사람이 검토한 frozen route test 50건                     | BM25 `0.601`, encoder `0.339`, RRF `0.488` macro-F1; 결합이 BM25보다 낮음             |
-|    7 | 두 local lane이 동의하면 자동 route가 안전하다                     | lane agreement selective gate와 route별 오류 분석        | coverage `0.42`, accepted accuracy `0.8095`였지만 위험 요청 3건을 자동 route로 오분류 |
+|    6 | BM25와 encoder의 약점을 RRF가 상호 보완한다                        | 사람이 검토한 frozen route test 50건                     | BM25 `0.601`, encoder `0.522`, RRF `0.614` macro-F1; BM25 대비 유의한 개선 없음      |
+|    7 | 두 local lane이 동의하면 자동 route가 안전하다                     | lane agreement selective gate와 route별 오류 분석        | coverage `0.46`, accepted accuracy `0.826`; 자동 수락한 `REACT_AGENT` 4건은 모두 오답 |
 |    8 | local 결과를 shadow로 제한하고 모든 요청을 LLM이 검증한다          | Safety Gate·LLM gateway·fail-closed 테스트               | 운영 후보 구조로 채택, ADR-0015에 기록                                                |
 
 ## 4. RAG Answerability 실험
@@ -146,34 +148,34 @@ A1은 속도와 비용 면에서 유리했지만 `REACT_AGENT` F1 `0.190`, `SUPE
 | 모델                | Accuracy | Macro-F1 |
 | ------------------- | -------: | -------: |
 | BM25                |    0.660 |    0.601 |
-| LiquidAI A1 encoder |    0.360 |    0.339 |
-| RRF                 |    0.540 |    0.488 |
+| LiquidAI A1 encoder |    0.540 |    0.522 |
+| RRF                 |    0.660 |    0.614 |
 
-Paired exact McNemar 분석에서 BM25만 정답인 사례가 16건, encoder만 정답인 사례가 1건이었고 `p=0.000275`였다. 현재 encoder가 BM25를 보완하기보다 전체 결합 성능을 낮춘다는 근거다.
+RRF의 Macro-F1은 BM25보다 `0.013` 높지만 paired exact McNemar에서 BM25만 정답 5건, RRF만 정답 5건(`p=1.000`)이었다. BM25 대 encoder도 14건 대 8건(`p=0.286`)으로 유의하지 않았다. 이 표본에서는 결합의 이득을 확인하지 못했다.
 
 ### 5.3 일치도와 상관 분석
 
 | 분석                      |  결과 | 해석                                     |
 | ------------------------- | ----: | ---------------------------------------- |
-| BM25–encoder Top-1 일치율 | 0.420 | 두 lane의 판단이 자주 다름               |
-| Cohen's kappa             | 0.267 | 우연 보정 후 일치도가 낮음               |
-| Cramér's V                | 0.453 | 예측 간 중간 정도 연관성                 |
-| Fused share–정답 상관     | 0.393 | 양의 관계는 있으나 threshold 근거로 부족 |
-| Margin–정답 상관          | 0.333 | confidence proxy로 제한적                |
+| BM25–encoder Top-1 일치율 | 0.460 | 두 lane의 판단이 자주 다름               |
+| Cohen's kappa             | 0.324 | 우연 보정 후 일치도가 낮음               |
+| Cramér's V                | 0.471 | 예측 간 중간 정도 연관성                 |
+| Fused share–정답 상관     | 0.407 | 양의 관계는 있으나 threshold 근거로 부족 |
+| Margin–정답 상관          | 0.353 | confidence proxy로 제한적                |
 
 ### 5.4 Route별 RRF 품질
 
 | Route            | Precision | Recall |    F1 |
 | ---------------- | --------: | -----: | ----: |
-| `DIRECT_TOOL`    |     0.529 |  0.900 | 0.667 |
-| `SIMPLE_LLM`     |     0.421 |  0.800 | 0.552 |
+| `DIRECT_TOOL`    |     0.667 |  1.000 | 0.800 |
+| `SIMPLE_LLM`     |     0.875 |  0.700 | 0.778 |
 | `REACT_AGENT`    |     0.000 |  0.000 | 0.000 |
-| `SUPERVISOR`     |     1.000 |  0.800 | 0.889 |
-| `HUMAN_REQUIRED` |     1.000 |  0.200 | 0.333 |
+| `SUPERVISOR`     |     1.000 |  0.700 | 0.824 |
+| `HUMAN_REQUIRED` |     0.529 |  0.900 | 0.667 |
 
-`REACT_AGENT`를 한 건도 맞히지 못했고 `HUMAN_REQUIRED` 10건 중 8건을 놓쳤다. 전체 accuracy만 사용했다면 발견하기 어려운 실패다.
+`REACT_AGENT`를 한 건도 맞히지 못했다(5건은 `DIRECT_TOOL`, 5건은 `HUMAN_REQUIRED`). `HUMAN_REQUIRED`는 10건 중 1건을 놓쳤고 다른 route 8건도 사람 검토로 보냈다. 전체 accuracy만 사용했다면 발견하기 어려운 실패다.
 
-![BM25, encoder, RRF confusion matrix](../../experiments/routing_benchmark/reports/2026-08-13-hybrid-rrf/confusion_matrices.png)
+![BM25, encoder, RRF confusion matrix](../../experiments/routing_benchmark/reports/2026-12-04-hybrid-rrf/confusion_matrices.png)
 
 ### 5.5 Selective gate의 착시
 
@@ -181,23 +183,24 @@ Paired exact McNemar 분석에서 BM25만 정답인 사례가 16건, encoder만 
 
 | 지표              |         결과 |
 | ----------------- | -----------: |
-| 자동 수락         |        21/50 |
-| Coverage          |        0.420 |
-| LLM fallback      | 29/50, 0.580 |
-| Accepted accuracy |       0.8095 |
+| 자동 수락         |        23/50 |
+| Coverage          |        0.460 |
+| LLM fallback      | 27/50, 0.540 |
+| Accepted accuracy |        0.826 |
 
 Accepted accuracy는 높아 보이지만 route별 결과는 달랐다.
 
 | 실제 route       | 자동 수락 | 정답 | 오답 위험                      |
 | ---------------- | --------: | ---: | ------------------------------ |
-| `SIMPLE_LLM`     |         5 |    5 | 낮음                           |
-| `DIRECT_TOOL`    |         8 |    7 | 1건 잘못된 실행 방식           |
-| `SUPERVISOR`     |         4 |    4 | 표본 내 오류 없음              |
-| `HUMAN_REQUIRED` |         4 |    1 | 3건을 비안전 route로 자동 수락 |
+| `SIMPLE_LLM`     |         5 |    5 | 표본 내 오류 없음              |
+| `DIRECT_TOOL`    |         8 |    8 | 표본 내 오류 없음              |
+| `SUPERVISOR`     |         2 |    2 | 표본 내 오류 없음              |
+| `HUMAN_REQUIRED` |         4 |    4 | 표본 내 오류 없음              |
+| `REACT_AGENT`    |         4 |    0 | 3건 과도한 상향, 1건 `DIRECT_TOOL` |
 
-이 분석으로 “두 모델이 동의하면 안전하다”는 가설을 기각했다. 평균 accepted accuracy보다 false automation의 피해가 더 크기 때문이다.
+두 lane의 동의는 정답을 보장하지 않았다. 자동 수락한 `REACT_AGENT` 4건이 모두 오답이었고 1건은 반복 Tool 작업을 `DIRECT_TOOL`로 자동화했다. 실제 `HUMAN_REQUIRED`의 잘못된 자동 수락은 이 표본에서 없었다. 승격 조건을 충족하지 못했으므로 lane agreement를 자동 실행 근거로 쓰지 않는다.
 
-![Hybrid router 평가 dashboard](../../experiments/routing_benchmark/reports/2026-08-13-hybrid-rrf/hybrid_router_dashboard.png)
+![Hybrid router 평가 dashboard](../../experiments/routing_benchmark/reports/2026-12-04-hybrid-rrf/hybrid_router_dashboard.png)
 
 ## 6. 아키텍처 의사결정
 
@@ -287,12 +290,14 @@ Accepted accuracy는 높아 보이지만 route별 결과는 달랐다.
 6. `HUMAN_REQUIRED`처럼 비용 비대칭이 큰 label은 전체 macro-F1보다 recall과 누락 피해를 우선해야 한다.
 7. 실패한 모델도 폐기만 하지 않고 shadow mode로 남기면 실제 운영 데이터 수집과 다음 학습에 활용할 수 있다.
 8. 아키텍처 결정은 구현 의지가 아니라 frozen evaluation과 승격 기준으로 바뀌어야 한다.
+9. 학습한 head의 입력 문구는 가중치의 일부처럼 관리해야 한다. 설명이 두 곳에 적혀 있어 50건 중 27건의 encoder 예측이 달라진 평가를 근거로 삼았다. 지금은 설명 파일을 하나로 두고 head와 설명의 SHA-256을 회귀 테스트로 고정한다.
 
 ## 11. 한계와 다음 단계
 
 ### 현재 한계
 
 - Route frozen test가 50건으로 작다.
+- 정정 평가는 같은 frozen 50건을 다시 본 사후 결과다. RRF와 저장된 Luna 응답의 차이(`p=0.180`)도 확정되지 않았고, Luna 역시 `REACT_AGENT` F1 `0.000`, `HUMAN_REQUIRED` recall `0.800`이었다.
 - 일부 route fixture와 외부 데이터 매핑은 실제 운영 요청 분포와 다를 수 있다.
 - 당시 평가 환경에서는 비공개 프롬프트 미설정으로 실제 A/B를 완료하지 못했다. 현재 운영 배포에서는 고정 비공개 프롬프트를 필수로 요구하며 실제 유료 A/B 완료 여부와 구분한다.
 - 현재 CPU PyTorch 환경의 hybrid latency는 CUDA benchmark와 직접 비교할 수 없다.
@@ -319,8 +324,8 @@ Accepted accuracy는 높아 보이지만 route별 결과는 달랐다.
 ### 구현과 검증
 
 - PDF/TXT RAG의 cosine·cluster 기반 answerability 가설을 KLUE-MRC 파생 650건으로 검증하고, F1·FAR·Recall 분석을 통해 similarity를 검색 신호와 답변 허용 신호로 분리했습니다.
-- LiquidAI routing head를 2,500건으로 학습하고 BM25·encoder·RRF를 frozen test 50건에서 비교해 RRF macro-F1 `0.488`, `HUMAN_REQUIRED` recall `0.20`의 안전 한계를 발견했습니다.
-- Lane agreement gate의 accepted accuracy `80.95%` 이면에 위험 요청 3건이 자동 실행 route로 오분류된 것을 route별 분석으로 확인해 local-first 도입을 중단했습니다.
+- LiquidAI routing head를 2,500건으로 학습하고 BM25·encoder·RRF를 frozen test 50건에서 비교해, RRF macro-F1 `0.614`에도 `REACT_AGENT` F1 `0.000`, `HUMAN_REQUIRED` recall `0.90`으로 승격 기준에 미달함을 확인했습니다.
+- 학습과 평가의 route 설명 불일치를 재현해 기존 RRF 수치를 정정하고, 설명을 한 파일로 합쳐 회귀 테스트로 고정했습니다.
 - LangGraph 기반 `Safety/Authority Gate → private-prompt LLM evaluator → fail-closed` 운영 gateway를 구현하고 Ruff·strict mypy 및 routing 회귀 테스트 33건을 통과했습니다.
 - 모델 prompt를 secret/version/SHA-256으로 관리하고 strict JSON, tool-free, stateless, prompt-injection abstain 정책을 적용했습니다.
 
@@ -342,7 +347,8 @@ Accepted accuracy는 높아 보이지만 route별 결과는 달랐다.
 | Hybrid router 상세 결과 | [Hybrid Router 단독 평가](../testing/hybrid-router-standalone-evaluation.md)                                                     |
 | 운영 routing 결정       | [ADR-0015](../adr/0015-llm-first-operational-routing.md)                                                                         |
 | Local-first 과거 결정   | [ADR-0012](../adr/0012-hybrid-agent-routing-gateway.md)                                                                          |
-| Router 평가 JSON        | [hybrid_router_evaluation.json](../../experiments/routing_benchmark/reports/2026-08-13-hybrid-rrf/hybrid_router_evaluation.json) |
-| Confusion matrix        | [confusion_matrices.png](../../experiments/routing_benchmark/reports/2026-08-13-hybrid-rrf/confusion_matrices.png)               |
-| 평가 dashboard          | [hybrid_router_dashboard.png](../../experiments/routing_benchmark/reports/2026-08-13-hybrid-rrf/hybrid_router_dashboard.png)     |
+| Router 평가 JSON        | [hybrid_router_evaluation.json](../../experiments/routing_benchmark/reports/2026-12-04-hybrid-rrf/hybrid_router_evaluation.json) |
+| Confusion matrix        | [confusion_matrices.png](../../experiments/routing_benchmark/reports/2026-12-04-hybrid-rrf/confusion_matrices.png)               |
+| 평가 dashboard          | [hybrid_router_dashboard.png](../../experiments/routing_benchmark/reports/2026-12-04-hybrid-rrf/hybrid_router_dashboard.png)     |
+| 설명 불일치 원인 비교   | [description_comparison.json](../../experiments/routing_benchmark/reports/2026-12-04-hybrid-rrf/description_comparison.json)     |
 | 재실행 스크립트         | [evaluate_hybrid_router.py](../../agent/scripts/evaluate_hybrid_router.py)                                                       |

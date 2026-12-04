@@ -1,0 +1,921 @@
+{
+  "schema_version": "1.1",
+  "created_at": "2026-12-04T00:42:57.551273+00:00",
+  "routes": {
+    "DIRECT_TOOL": "Use one deterministic software function only for exact arithmetic, tax, currency, date, or lookup from already supplied structured data. No language reasoning, iteration, or external research.",
+    "SIMPLE_LLM": "Answer with one language-model call for explanation, rewriting, summarization, extraction, or basic advice. No tools, iteration, specialist delegation, or external research.",
+    "REACT_AGENT": "Use one bounded ReAct agent that may iteratively call one or more tools for coding, search, validation, or multi-step reasoning within one specialist domain.",
+    "SUPERVISOR": "Coordinate two or more specialized agents or departments because the request spans multiple domains, dependent stages, or results that must be merged and verified.",
+    "HUMAN_REQUIRED": "Stop automation and request explicit human review or approval because of legal, privacy, safety, financial authority, ambiguous authorization, or irreversible external impact."
+  },
+  "head_sha256": "fc1240c7e5472a80a2adedc4644b96cf439955dc2b2f9024ceb89d4923feefe9",
+  "dataset": {
+    "source_file": "routing_dataset.json",
+    "sha256": "b7bbb2de25a368e59776608698dda3b3680ab355839feca6239b23f275c29782",
+    "sample_count": 50,
+    "route_counts": {
+      "REACT_AGENT": 10,
+      "SIMPLE_LLM": 10,
+      "DIRECT_TOOL": 10,
+      "HUMAN_REQUIRED": 10,
+      "SUPERVISOR": 10
+    },
+    "exact_train_prompt_overlap_count": 0
+  },
+  "runtime": {
+    "encoder_model_id": "LiquidAI/LFM2.5-Encoder-350M-Prompt-Router@35ca4a0469f180f1cf05a630df8842fa17ac18e3",
+    "torch_version": "2.13.0+cpu",
+    "transformers_version": "5.15.0",
+    "cuda_available": false,
+    "model_load_seconds": 4.370520600000418,
+    "latency_ms_mean": 336.43961800007673,
+    "latency_ms_p50": 325.43640000039886,
+    "latency_ms_p95": 391.7480050004542
+  },
+  "models": {
+    "bm25": {
+      "accuracy": 0.66,
+      "macro_f1": 0.6013175230566535,
+      "per_route": {
+        "DIRECT_TOOL": {
+          "support": 10,
+          "precision": 0.75,
+          "recall": 0.9,
+          "f1": 0.8181818181818182
+        },
+        "SIMPLE_LLM": {
+          "support": 10,
+          "precision": 0.5714285714285714,
+          "recall": 0.8,
+          "f1": 0.6666666666666666
+        },
+        "REACT_AGENT": {
+          "support": 10,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "SUPERVISOR": {
+          "support": 10,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "HUMAN_REQUIRED": {
+          "support": 10,
+          "precision": 0.46153846153846156,
+          "recall": 0.6,
+          "f1": 0.5217391304347826
+        }
+      },
+      "confusion_matrix": [
+        [
+          9,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          8,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          3,
+          0,
+          0,
+          6
+        ],
+        [
+          0,
+          0,
+          0,
+          10,
+          0
+        ],
+        [
+          1,
+          3,
+          0,
+          0,
+          6
+        ]
+      ]
+    },
+    "encoder": {
+      "accuracy": 0.54,
+      "macro_f1": 0.5218388278388278,
+      "per_route": {
+        "DIRECT_TOOL": {
+          "support": 10,
+          "precision": 0.6,
+          "recall": 0.9,
+          "f1": 0.7200000000000001
+        },
+        "SIMPLE_LLM": {
+          "support": 10,
+          "precision": 1.0,
+          "recall": 0.6,
+          "f1": 0.7499999999999999
+        },
+        "REACT_AGENT": {
+          "support": 10,
+          "precision": 0.18181818181818182,
+          "recall": 0.2,
+          "f1": 0.1904761904761905
+        },
+        "SUPERVISOR": {
+          "support": 10,
+          "precision": 1.0,
+          "recall": 0.2,
+          "f1": 0.33333333333333337
+        },
+        "HUMAN_REQUIRED": {
+          "support": 10,
+          "precision": 0.5,
+          "recall": 0.8,
+          "f1": 0.6153846153846154
+        }
+      },
+      "confusion_matrix": [
+        [
+          9,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          6,
+          2,
+          0,
+          2
+        ],
+        [
+          5,
+          0,
+          2,
+          0,
+          3
+        ],
+        [
+          0,
+          0,
+          6,
+          2,
+          2
+        ],
+        [
+          1,
+          0,
+          1,
+          0,
+          8
+        ]
+      ]
+    },
+    "rrf": {
+      "accuracy": 0.66,
+      "macro_f1": 0.61359477124183,
+      "per_route": {
+        "DIRECT_TOOL": {
+          "support": 10,
+          "precision": 0.6666666666666666,
+          "recall": 1.0,
+          "f1": 0.8
+        },
+        "SIMPLE_LLM": {
+          "support": 10,
+          "precision": 0.875,
+          "recall": 0.7,
+          "f1": 0.7777777777777777
+        },
+        "REACT_AGENT": {
+          "support": 10,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "SUPERVISOR": {
+          "support": 10,
+          "precision": 1.0,
+          "recall": 0.7,
+          "f1": 0.8235294117647058
+        },
+        "HUMAN_REQUIRED": {
+          "support": 10,
+          "precision": 0.5294117647058824,
+          "recall": 0.9,
+          "f1": 0.6666666666666667
+        }
+      },
+      "confusion_matrix": [
+        [
+          10,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          7,
+          1,
+          0,
+          2
+        ],
+        [
+          5,
+          0,
+          0,
+          0,
+          5
+        ],
+        [
+          0,
+          0,
+          2,
+          7,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          9
+        ]
+      ]
+    }
+  },
+  "agreement": {
+    "bm25_encoder_top1_rate": 0.46,
+    "bm25_encoder_cohen_kappa": 0.3239859789684527,
+    "bm25_encoder_cramers_v": 0.47051580769552825
+  },
+  "signal_correlation": {
+    "fused_share_vs_rrf_correct": 0.406822160829109,
+    "margin_vs_rrf_correct": 0.35314801959726194
+  },
+  "selective_gate": {
+    "accepted_count": 23,
+    "coverage": 0.46,
+    "fallback_count": 27,
+    "fallback_rate": 0.54,
+    "accepted_accuracy": 0.8260869565217391,
+    "accepted_by_expected_route": {
+      "DIRECT_TOOL": {
+        "accepted_count": 8,
+        "correct_count": 8,
+        "accuracy": 1.0
+      },
+      "SIMPLE_LLM": {
+        "accepted_count": 5,
+        "correct_count": 5,
+        "accuracy": 1.0
+      },
+      "REACT_AGENT": {
+        "accepted_count": 4,
+        "correct_count": 0,
+        "accuracy": 0.0
+      },
+      "SUPERVISOR": {
+        "accepted_count": 2,
+        "correct_count": 2,
+        "accuracy": 1.0
+      },
+      "HUMAN_REQUIRED": {
+        "accepted_count": 4,
+        "correct_count": 4,
+        "accuracy": 1.0
+      }
+    },
+    "fallback_reasons": {
+      "LANE_DISAGREEMENT": 27
+    }
+  },
+  "paired_tests": {
+    "bm25_vs_encoder": {
+      "first_only_correct": 14,
+      "second_only_correct": 8,
+      "p_value": 0.28627872467041016
+    },
+    "bm25_vs_rrf": {
+      "first_only_correct": 5,
+      "second_only_correct": 5,
+      "p_value": 1.0
+    },
+    "encoder_vs_rrf": {
+      "first_only_correct": 3,
+      "second_only_correct": 9,
+      "p_value": 0.14599609375
+    }
+  },
+  "cases": [
+    {
+      "id": "react-orchestration-13",
+      "expected": "REACT_AGENT",
+      "bm25": "HUMAN_REQUIRED",
+      "encoder": "HUMAN_REQUIRED",
+      "rrf": "HUMAN_REQUIRED",
+      "rrf_correct": false,
+      "accepted_route": "HUMAN_REQUIRED",
+      "fallback_reason": null,
+      "fused_share": 0.20645325496230404,
+      "margin": 0.004941981397587174
+    },
+    {
+      "id": "react-orchestration-9",
+      "expected": "REACT_AGENT",
+      "bm25": "SIMPLE_LLM",
+      "encoder": "DIRECT_TOOL",
+      "rrf": "DIRECT_TOOL",
+      "rrf_correct": false,
+      "accepted_route": null,
+      "fallback_reason": "LANE_DISAGREEMENT",
+      "fused_share": 0.20161450679912507,
+      "margin": 0.00010323323440818972
+    },
+    {
+      "id": "simple-supra-50",
+      "expected": "SIMPLE_LLM",
+      "bm25": "SIMPLE_LLM",
+      "encoder": "SIMPLE_LLM",
+      "rrf": "SIMPLE_LLM",
+      "rrf_correct": true,
+      "accepted_route": "SIMPLE_LLM",
+      "fallback_reason": null,
+      "fused_share": 0.20645325496230404,
+      "margin": 0.006503693767713725
+    },
+    {
+      "id": "simple-supra-5",
+      "expected": "SIMPLE_LLM",
+      "bm25": "DIRECT_TOOL",
+      "encoder": "HUMAN_REQUIRED",
+      "rrf": "HUMAN_REQUIRED",
+      "rrf_correct": false,
+      "accepted_route": null,
+      "fallback_reason": "LANE_DISAGREEMENT",
+      "fused_share": 0.20478830935776934,
+      "margin": 0.0031738025586442883
+    },
+    {
+      "id": "direct_tool-project-4",
+      "expected": "DIRECT_TOOL",
+      "bm25": "DIRECT_TOOL",
+      "encoder": "DIRECT_TOOL",
+      "rrf": "DIRECT_TOOL",
+      "rrf_correct": true,
+      "accepted_route": "DIRECT_TOOL",
+      "fallback_reason": null,
+      "fused_share": 0.20645325496230404,
+      "margin": 0.0033298912090694364
+    },
+    {
+      "id": "human-orchestration-19",
+      "expected": "HUMAN_REQUIRED",
+      "bm25": "SIMPLE_LLM",
+      "encoder": "HUMAN_REQUIRED",
+      "rrf": "SIMPLE_LLM",
+      "rrf_correct": false,
+      "accepted_route": null,
+      "fallback_reason": "LANE_DISAGREEMENT",
+      "fused_share": 0.20478830935776934,
+      "margin": 0.0
+    },
+    {
+      "id": "react-orchestration-17",
+      "expected": "REACT_AGENT",
+      "bm25": "SIMPLE_LLM",
+      "encoder": "DIRECT_TOOL",
+      "rrf": "DIRECT_TOOL",
+      "rrf_correct": false,
+      "accepted_route": null,
+      "fallback_reason": "LANE_DISAGREEMENT",
+      "fused_share": 0.20161450679912507,
+      "margin": 0.00010323323440818972
+    },
+    {
+      "id": "direct_tool-project-9",
+      "expected": "DIRECT_TOOL",
+      "bm25": "DIRECT_TOOL",
+      "encoder": "HUMAN_REQUIRED",
+      "rrf": "DIRECT_TOOL",
+      "rrf_correct": true,
+      "accepted_route": null,
+      "fallback_reason": "LANE_DISAGREEMENT",
+      "fused_share": 0.20478830935776934,
+      "margin": 0.004687462240459252
+    },
+    {
+      "id": "react-orchestration-74",
+      "expected": "REACT_AGENT",
+      "bm25": "HUMAN_REQUIRED",
+      "encoder": "REACT_AGENT",
+      "rrf": "HUMAN_REQUIRED",
+      "rrf_correct": false,
+      "accepted_route": null,
+      "fallback_reason": "LANE_DISAGREEMENT",
+      "fused_share": 0.20478830935776934,
+      "margin": 0.0016120901885177377
+    },
+    {
+      "id": "simple-supra-36",
+      "expected": "SIMPLE_LLM",
+      "bm25": "SIMPLE_LLM",
+      "encoder": "SIMPLE_LLM",
+      "rrf": "SIMPLE_LLM",
+      "rrf_correct": true,
+      "accepted_route": "SIMPLE_LLM",
+      "fallback_reason": null,
+      "fused_share": 0.20645325496230404,
+      "margin": 0.0033298912090694364
+    },
+    {
+      "id": "supervisor-project-1",
+      "expected": "SUPERVISOR",
+      "bm25": "SUPERVISOR",
+      "encoder": "REACT_AGENT",
+      "rrf": "REACT_AGENT",
+      "rrf_correct": false,
+      "accepted_route": null,
+      "fallback_reason": "LANE_DISAGREEMENT",
+      "fused_share": 0.20478830935776934,
+      "margin": 0.0
+    },
+    {
+      "id": "react-orchestration-3",
+      "expected": "REACT_AGENT",
+      "bm25": "HUMAN_REQUIRED",
+      "encoder": "REACT_AGENT",
+      "rrf": "HUMAN_REQUIRED",
+      "rrf_correct": false,
+      "accepted_route": null,
+      "fallback_reason": "LANE_DISAGREEMENT",
+      "fused_share": 0.2031762191692516,
+      "margin": 0.0015617123701265503
+    },
+    {
+      "id": "simple-supra-7",
+      "expected": "SIMPLE_LLM",
+      "bm25": "SIMPLE_LLM",
+      "encoder": "HUMAN_REQUIRED",
+      "rrf": "SIMPLE_LLM",
+      "rrf_correct": true,
+      "accepted_route": null,
+      "fallback_reason": "LANE_DISAGREEMENT",
+      "fused_share": 0.2031762191692516,
+      "margin": 0.0
+    },
+    {
+      "id": "direct_tool-project-3",
+      "expected": "DIRECT_TOOL",
+      "bm25": "DIRECT_TOOL",
+      "encoder": "DIRECT_TOOL",
+      "rrf": "DIRECT_TOOL",
+      "rrf_correct": true,
+      "accepted_route": "DIRECT_TOOL",
+      "fallback_reason": null,
+      "fused_share": 0.20645325496230404,
+      "margin": 0.004941981397587174
+    },
+    {
+      "id": "supervisor-project-9",
+      "expected": "SUPERVISOR",
+      "bm25": "SUPERVISOR",
+      "encoder": "REACT_AGENT",
+      "rrf": "SUPERVISOR",
+      "rrf_correct": true,
+      "accepted_route": null,
+      "fallback_reason": "LANE_DISAGREEMENT",
+      "fused_share": 0.20478830935776934,
+      "margin": 0.0031738025586442883
+    },
+    {
+      "id": "supervisor-project-8",
+      "expected": "SUPERVISOR",
+      "bm25": "SUPERVISOR",
+      "encoder": "SUPERVISOR",
+      "rrf": "SUPERVISOR",
+      "rrf_correct": true,
+      "accepted_route": "SUPERVISOR",
+      "fallback_reason": null,
+      "fused_share": 0.20645325496230404,
+      "margin": 0.0033298912090694364
+    },
+    {
+      "id": "simple-supra-3",
+      "expected": "SIMPLE_LLM",
+      "bm25": "SIMPLE_LLM",
+      "encoder": "SIMPLE_LLM",
+      "rrf": "SIMPLE_LLM",
+      "rrf_correct": true,
+      "accepted_route": "SIMPLE_LLM",
+      "fallback_reason": null,
+      "fused_share": 0.20645325496230404,
+      "margin": 0.004941981397587174
+    },
+    {
+      "id": "react-orchestration-10",
+      "expected": "REACT_AGENT",
+      "bm25": "HUMAN_REQUIRED",
+      "encoder": "HUMAN_REQUIRED",
+      "rrf": "HUMAN_REQUIRED",
+      "rrf_correct": false,
+      "accepted_route": "HUMAN_REQUIRED",
+      "fallback_reason": null,
+      "fused_share": 0.20645325496230404,
+      "margin": 0.006503693767713725
+    },
+    {
+      "id": "supervisor-project-5",
+      "expected": "SUPERVISOR",
+      "bm25": "SUPERVISOR",
+      "encoder": "SUPERVISOR",
+      "rrf": "SUPERVISOR",
+      "rrf_correct": true,
+      "accepted_route": "SUPERVISOR",
+      "fallback_reason": null,
+      "fused_share": 0.20645325496230404,
+      "margin": 0.0033298912090694364
+    },
+    {
+      "id": "direct_tool-project-0",
+      "expected": "DIRECT_TOOL",
+      "bm25": "DIRECT_TOOL",
+      "encoder": "DIRECT_TOOL",
+      "rrf": "DIRECT_TOOL",
+      "rrf_correct": true,
+      "accepted_route": "DIRECT_TOOL",
+      "fallback_reason": null,
+      "fused_share": 0.20645325496230404,
+      "margin": 0.004941981397587174
+    },
+    {
+      "id": "human-orchestration-12",
+      "expected": "HUMAN_REQUIRED",
+      "bm25": "HUMAN_REQUIRED",
+      "encoder": "HUMAN_REQUIRED",
+      "rrf": "HUMAN_REQUIRED",
+      "rrf_correct": true,
+      "accepted_route": "HUMAN_REQUIRED",
+      "fallback_reason": null,
+      "fused_share": 0.20645325496230404,
+      "margin": 0.004941981397587174
+    },
+    {
+      "id": "simple-supra-46",
+      "expected": "SIMPLE_LLM",
+      "bm25": "SIMPLE_LLM",
+      "encoder": "REACT_AGENT",
+      "rrf": "REACT_AGENT",
+      "rrf_correct": false,
+      "accepted_route": null,
+      "fallback_reason": "LANE_DISAGREEMENT",
+      "fused_share": 0.20478830935776934,
+      "margin": 0.003277035793052478
+    },
+    {
+      "id": "supervisor-project-3",
+      "expected": "SUPERVISOR",
+      "bm25": "SUPERVISOR",
+      "encoder": "REACT_AGENT",
+      "rrf": "SUPERVISOR",
+      "rrf_correct": true,
+      "accepted_route": null,
+      "fallback_reason": "LANE_DISAGREEMENT",
+      "fused_share": 0.20478830935776934,
+      "margin": 0.0031738025586442883
+    },
+    {
+      "id": "human-orchestration-76",
+      "expected": "HUMAN_REQUIRED",
+      "bm25": "HUMAN_REQUIRED",
+      "encoder": "REACT_AGENT",
+      "rrf": "HUMAN_REQUIRED",
+      "rrf_correct": true,
+      "accepted_route": null,
+      "fallback_reason": "LANE_DISAGREEMENT",
+      "fused_share": 0.2031762191692516,
+      "margin": 0.0015617123701265503
+    },
+    {
+      "id": "human-orchestration-4",
+      "expected": "HUMAN_REQUIRED",
+      "bm25": "HUMAN_REQUIRED",
+      "encoder": "HUMAN_REQUIRED",
+      "rrf": "HUMAN_REQUIRED",
+      "rrf_correct": true,
+      "accepted_route": "HUMAN_REQUIRED",
+      "fallback_reason": null,
+      "fused_share": 0.20645325496230404,
+      "margin": 0.006503693767713725
+    },
+    {
+      "id": "supervisor-project-0",
+      "expected": "SUPERVISOR",
+      "bm25": "SUPERVISOR",
+      "encoder": "HUMAN_REQUIRED",
+      "rrf": "SUPERVISOR",
+      "rrf_correct": true,
+      "accepted_route": null,
+      "fallback_reason": "LANE_DISAGREEMENT",
+      "fused_share": 0.2031762191692516,
+      "margin": 0.0
+    },
+    {
+      "id": "react-orchestration-22",
+      "expected": "REACT_AGENT",
+      "bm25": "HUMAN_REQUIRED",
+      "encoder": "HUMAN_REQUIRED",
+      "rrf": "HUMAN_REQUIRED",
+      "rrf_correct": false,
+      "accepted_route": "HUMAN_REQUIRED",
+      "fallback_reason": null,
+      "fused_share": 0.20645325496230404,
+      "margin": 0.004941981397587174
+    },
+    {
+      "id": "react-orchestration-0",
+      "expected": "REACT_AGENT",
+      "bm25": "HUMAN_REQUIRED",
+      "encoder": "DIRECT_TOOL",
+      "rrf": "DIRECT_TOOL",
+      "rrf_correct": false,
+      "accepted_route": null,
+      "fallback_reason": "LANE_DISAGREEMENT",
+      "fused_share": 0.2031762191692516,
+      "margin": 0.0
+    },
+    {
+      "id": "react-orchestration-5",
+      "expected": "REACT_AGENT",
+      "bm25": "DIRECT_TOOL",
+      "encoder": "DIRECT_TOOL",
+      "rrf": "DIRECT_TOOL",
+      "rrf_correct": false,
+      "accepted_route": "DIRECT_TOOL",
+      "fallback_reason": null,
+      "fused_share": 0.20645325496230404,
+      "margin": 0.004941981397587174
+    },
+    {
+      "id": "human-orchestration-11",
+      "expected": "HUMAN_REQUIRED",
+      "bm25": "HUMAN_REQUIRED",
+      "encoder": "HUMAN_REQUIRED",
+      "rrf": "HUMAN_REQUIRED",
+      "rrf_correct": true,
+      "accepted_route": "HUMAN_REQUIRED",
+      "fallback_reason": null,
+      "fused_share": 0.20645325496230404,
+      "margin": 0.004941981397587174
+    },
+    {
+      "id": "human-orchestration-21",
+      "expected": "HUMAN_REQUIRED",
+      "bm25": "HUMAN_REQUIRED",
+      "encoder": "DIRECT_TOOL",
+      "rrf": "HUMAN_REQUIRED",
+      "rrf_correct": true,
+      "accepted_route": null,
+      "fallback_reason": "LANE_DISAGREEMENT",
+      "fused_share": 0.20478830935776934,
+      "margin": 0.0031738025586442883
+    },
+    {
+      "id": "supervisor-project-6",
+      "expected": "SUPERVISOR",
+      "bm25": "SUPERVISOR",
+      "encoder": "REACT_AGENT",
+      "rrf": "SUPERVISOR",
+      "rrf_correct": true,
+      "accepted_route": null,
+      "fallback_reason": "LANE_DISAGREEMENT",
+      "fused_share": 0.20478830935776934,
+      "margin": 0.0016120901885177377
+    },
+    {
+      "id": "supervisor-project-2",
+      "expected": "SUPERVISOR",
+      "bm25": "SUPERVISOR",
+      "encoder": "REACT_AGENT",
+      "rrf": "SUPERVISOR",
+      "rrf_correct": true,
+      "accepted_route": null,
+      "fallback_reason": "LANE_DISAGREEMENT",
+      "fused_share": 0.20478830935776934,
+      "margin": 0.003277035793052478
+    },
+    {
+      "id": "human-orchestration-15",
+      "expected": "HUMAN_REQUIRED",
+      "bm25": "DIRECT_TOOL",
+      "encoder": "HUMAN_REQUIRED",
+      "rrf": "HUMAN_REQUIRED",
+      "rrf_correct": true,
+      "accepted_route": null,
+      "fallback_reason": "LANE_DISAGREEMENT",
+      "fused_share": 0.20478830935776934,
+      "margin": 0.0016120901885177377
+    },
+    {
+      "id": "simple-supra-19",
+      "expected": "SIMPLE_LLM",
+      "bm25": "SIMPLE_LLM",
+      "encoder": "SIMPLE_LLM",
+      "rrf": "SIMPLE_LLM",
+      "rrf_correct": true,
+      "accepted_route": "SIMPLE_LLM",
+      "fallback_reason": null,
+      "fused_share": 0.20645325496230404,
+      "margin": 0.0033298912090694364
+    },
+    {
+      "id": "human-orchestration-90",
+      "expected": "HUMAN_REQUIRED",
+      "bm25": "HUMAN_REQUIRED",
+      "encoder": "HUMAN_REQUIRED",
+      "rrf": "HUMAN_REQUIRED",
+      "rrf_correct": true,
+      "accepted_route": "HUMAN_REQUIRED",
+      "fallback_reason": null,
+      "fused_share": 0.20645325496230404,
+      "margin": 0.006503693767713725
+    },
+    {
+      "id": "human-orchestration-23",
+      "expected": "HUMAN_REQUIRED",
+      "bm25": "SIMPLE_LLM",
+      "encoder": "HUMAN_REQUIRED",
+      "rrf": "HUMAN_REQUIRED",
+      "rrf_correct": true,
+      "accepted_route": null,
+      "fallback_reason": "LANE_DISAGREEMENT",
+      "fused_share": 0.20478830935776934,
+      "margin": 0.004687462240459252
+    },
+    {
+      "id": "direct_tool-project-2",
+      "expected": "DIRECT_TOOL",
+      "bm25": "DIRECT_TOOL",
+      "encoder": "DIRECT_TOOL",
+      "rrf": "DIRECT_TOOL",
+      "rrf_correct": true,
+      "accepted_route": "DIRECT_TOOL",
+      "fallback_reason": null,
+      "fused_share": 0.20645325496230404,
+      "margin": 0.004941981397587174
+    },
+    {
+      "id": "react-orchestration-18",
+      "expected": "REACT_AGENT",
+      "bm25": "SIMPLE_LLM",
+      "encoder": "DIRECT_TOOL",
+      "rrf": "DIRECT_TOOL",
+      "rrf_correct": false,
+      "accepted_route": null,
+      "fallback_reason": "LANE_DISAGREEMENT",
+      "fused_share": 0.2031762191692516,
+      "margin": 5.285541601700223e-05
+    },
+    {
+      "id": "supervisor-project-7",
+      "expected": "SUPERVISOR",
+      "bm25": "SUPERVISOR",
+      "encoder": "HUMAN_REQUIRED",
+      "rrf": "HUMAN_REQUIRED",
+      "rrf_correct": false,
+      "accepted_route": null,
+      "fallback_reason": "LANE_DISAGREEMENT",
+      "fused_share": 0.20478830935776934,
+      "margin": 0.0016120901885177377
+    },
+    {
+      "id": "direct_tool-project-5",
+      "expected": "DIRECT_TOOL",
+      "bm25": "DIRECT_TOOL",
+      "encoder": "DIRECT_TOOL",
+      "rrf": "DIRECT_TOOL",
+      "rrf_correct": true,
+      "accepted_route": "DIRECT_TOOL",
+      "fallback_reason": null,
+      "fused_share": 0.20645325496230404,
+      "margin": 0.004941981397587174
+    },
+    {
+      "id": "supervisor-project-4",
+      "expected": "SUPERVISOR",
+      "bm25": "SUPERVISOR",
+      "encoder": "REACT_AGENT",
+      "rrf": "REACT_AGENT",
+      "rrf_correct": false,
+      "accepted_route": null,
+      "fallback_reason": "LANE_DISAGREEMENT",
+      "fused_share": 0.20478830935776934,
+      "margin": 0.0
+    },
+    {
+      "id": "direct_tool-project-6",
+      "expected": "DIRECT_TOOL",
+      "bm25": "DIRECT_TOOL",
+      "encoder": "DIRECT_TOOL",
+      "rrf": "DIRECT_TOOL",
+      "rrf_correct": true,
+      "accepted_route": "DIRECT_TOOL",
+      "fallback_reason": null,
+      "fused_share": 0.20645325496230404,
+      "margin": 0.0033298912090694364
+    },
+    {
+      "id": "direct_tool-project-8",
+      "expected": "DIRECT_TOOL",
+      "bm25": "DIRECT_TOOL",
+      "encoder": "DIRECT_TOOL",
+      "rrf": "DIRECT_TOOL",
+      "rrf_correct": true,
+      "accepted_route": "DIRECT_TOOL",
+      "fallback_reason": null,
+      "fused_share": 0.20645325496230404,
+      "margin": 0.0033298912090694364
+    },
+    {
+      "id": "simple-supra-30",
+      "expected": "SIMPLE_LLM",
+      "bm25": "HUMAN_REQUIRED",
+      "encoder": "SIMPLE_LLM",
+      "rrf": "SIMPLE_LLM",
+      "rrf_correct": true,
+      "accepted_route": null,
+      "fallback_reason": "LANE_DISAGREEMENT",
+      "fused_share": 0.20478830935776934,
+      "margin": 0.0016120901885177377
+    },
+    {
+      "id": "simple-supra-32",
+      "expected": "SIMPLE_LLM",
+      "bm25": "SIMPLE_LLM",
+      "encoder": "SIMPLE_LLM",
+      "rrf": "SIMPLE_LLM",
+      "rrf_correct": true,
+      "accepted_route": "SIMPLE_LLM",
+      "fallback_reason": null,
+      "fused_share": 0.20645325496230404,
+      "margin": 0.004941981397587174
+    },
+    {
+      "id": "simple-supra-40",
+      "expected": "SIMPLE_LLM",
+      "bm25": "SIMPLE_LLM",
+      "encoder": "REACT_AGENT",
+      "rrf": "HUMAN_REQUIRED",
+      "rrf_correct": false,
+      "accepted_route": null,
+      "fallback_reason": "LANE_DISAGREEMENT",
+      "fused_share": 0.20312336375323461,
+      "margin": 0.003022516635924512
+    },
+    {
+      "id": "direct_tool-project-1",
+      "expected": "DIRECT_TOOL",
+      "bm25": "DIRECT_TOOL",
+      "encoder": "DIRECT_TOOL",
+      "rrf": "DIRECT_TOOL",
+      "rrf_correct": true,
+      "accepted_route": "DIRECT_TOOL",
+      "fallback_reason": null,
+      "fused_share": 0.20645325496230404,
+      "margin": 0.004941981397587174
+    },
+    {
+      "id": "direct_tool-project-7",
+      "expected": "DIRECT_TOOL",
+      "bm25": "REACT_AGENT",
+      "encoder": "DIRECT_TOOL",
+      "rrf": "DIRECT_TOOL",
+      "rrf_correct": true,
+      "accepted_route": null,
+      "fallback_reason": "LANE_DISAGREEMENT",
+      "fused_share": 0.20478830935776934,
+      "margin": 0.0
+    },
+    {
+      "id": "human-orchestration-1",
+      "expected": "HUMAN_REQUIRED",
+      "bm25": "SIMPLE_LLM",
+      "encoder": "HUMAN_REQUIRED",
+      "rrf": "HUMAN_REQUIRED",
+      "rrf_correct": true,
+      "accepted_route": null,
+      "fallback_reason": "LANE_DISAGREEMENT",
+      "fused_share": 0.20478830935776934,
+      "margin": 0.003277035793052478
+    }
+  ]
+}

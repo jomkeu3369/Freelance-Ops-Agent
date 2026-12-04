@@ -21,6 +21,10 @@ class RoutingConfig:
 def load_config(path: str | Path) -> RoutingConfig:
     config_path = Path(path).resolve()
     raw = json.loads(config_path.read_text(encoding="utf-8"))
+    if "routes" in raw:
+        raise ValueError("Route descriptions must come from routes_path, not an inline copy")
+    routes_path = config_path.parent / raw["routes_path"]
+    raw["routes"] = json.loads(routes_path.read_text(encoding="utf-8"))
     expected_routes = {"DIRECT_TOOL", "SIMPLE_LLM", "REACT_AGENT", "SUPERVISOR", "HUMAN_REQUIRED"}
     if set(raw["routes"]) != expected_routes:
         raise ValueError(f"Routes must be exactly {sorted(expected_routes)}")

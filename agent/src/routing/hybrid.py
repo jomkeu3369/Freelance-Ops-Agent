@@ -260,6 +260,21 @@ def _tokenize(text: str) -> tuple[str, ...]:
     return words + character_ngrams
 
 
+def load_route_descriptions(path: Path) -> dict[RouteLabel, str]:
+    """routing head를 학습한 경로 설명을 읽는다. head와 다른 문구를 입력하면 점수를 신뢰할 수 없다."""
+
+    try:
+        rows = json.loads(path.read_text(encoding="utf-8"))
+        descriptions = {RouteLabel(name): text for name, text in rows.items()}
+    except (AttributeError, ValueError) as error:
+        raise ValueError("invalid route descriptions") from error
+    if set(descriptions) != set(ROUTE_ORDER):
+        raise ValueError("route descriptions must cover every label")
+    if any(not isinstance(text, str) or not text.strip() for text in descriptions.values()):
+        raise ValueError("route descriptions must be non-empty strings")
+    return {route: descriptions[route] for route in ROUTE_ORDER}
+
+
 def _empty_ranking() -> tuple[RouteRank, ...]:
     return tuple(RouteRank(route=route, rank=index, score=0.0) for index, route in enumerate(ROUTE_ORDER, start=1))
 

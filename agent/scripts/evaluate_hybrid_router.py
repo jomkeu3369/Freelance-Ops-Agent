@@ -17,9 +17,10 @@ from typing import Any
 import matplotlib.pyplot as plt
 import numpy as np
 import torch
+import transformers
 
 from graph.router import build_local_route_model
-from routing.hybrid import ROUTE_ORDER
+from routing.hybrid import ROUTE_ORDER, load_route_descriptions
 
 plt.switch_backend("Agg")
 LABELS = [route.value for route in ROUTE_ORDER]
@@ -203,9 +204,15 @@ async def evaluate(dataset_path: Path, train_path: Path) -> dict[str, Any]:
             "correct_count": correct_count,
             "accuracy": correct_count / len(selected) if selected else None,
         }
+    resource_root = Path(__file__).resolve().parents[1] / "resources" / "routing"
     return {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "created_at": datetime.now(UTC).isoformat(),
+        "routes": {
+            route.value: text
+            for route, text in load_route_descriptions(resource_root / "route_descriptions.json").items()
+        },
+        "head_sha256": hashlib.sha256((resource_root / "head.safetensors").read_bytes()).hexdigest(),
         "dataset": {
             "source_file": dataset_path.name,
             "sha256": hashlib.sha256(dataset_path.read_bytes()).hexdigest(),
@@ -216,6 +223,7 @@ async def evaluate(dataset_path: Path, train_path: Path) -> dict[str, Any]:
         "runtime": {
             "encoder_model_id": model.encoder_model_id,
             "torch_version": torch.__version__,
+            "transformers_version": transformers.__version__,
             "cuda_available": torch.cuda.is_available(),
             "model_load_seconds": load_seconds,
             "latency_ms_mean": float(np.mean(latencies)),
@@ -270,15 +278,13 @@ def main() -> None:
     parser.add_argument(
         "--train", type=Path, default=repository_root / "agent" / "resources" / "routing" / "examples.jsonl"
     )
-    parser.add_argument(
-        "--output-dir",
-        type=Path,
-        default=repository_root / "experiments" / "routing_benchmark" / "reports" / "2026-08-13-hybrid-rrf"
-    )
+    parser.add_argument("--output-dir", type=Path, required=True, help="새 날짜의 report 디렉터리")
     args = parser.parse_args()
+    report_path = args.output_dir / "hybrid_router_evaluation.json"
+    if report_path.exists():
+        parser.error(f"기존 report는 덮어쓰지 않습니다: {report_path}")
     args.output_dir.mkdir(parents=True, exist_ok=True)
     report = asyncio.run(evaluate(args.dataset.resolve(), args.train.resolve()))
-    report_path = args.output_dir / "hybrid_router_evaluation.json"
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     _plot_confusions(report, args.output_dir / "confusion_matrices.png")
     _plot_dashboard(report, args.output_dir / "hybrid_router_dashboard.png")
