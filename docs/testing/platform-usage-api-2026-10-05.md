@@ -31,7 +31,7 @@
 
 모델별 응답은 `provider`, `model`, `catalogued`, `enabled`, `reasoningEfforts`, `maxRunUsd`, `available`, `unavailableReason`, `providerAccessVerified`를 포함한다. `maxRunUsd`는 최대 예약액이며 그보다 작은 잔액도 서버 심사를 받을 수 있다. 로컬 실행 가능 판정은 제공사 권한·잔액·첫 요청의 적합성을 보장하지 않는다. 미확인 `providerAccessVerified=false`는 안내 정보다.
 
-대표 차단 사유는 `SPENDING_DISABLED`, `MODEL_DISABLED`, `TARIFF_REVIEW_REQUIRED`, `ACCOUNT_BUDGET_EXHAUSTED`, `GLOBAL_BUDGET_EXHAUSTED`다.
+대표 차단 사유는 `SPENDING_DISABLED`, `MODEL_DISABLED`, `ACCOUNT_BUDGET_EXHAUSTED`, `GLOBAL_BUDGET_EXHAUSTED`다.
 
 ## 실행 이력
 

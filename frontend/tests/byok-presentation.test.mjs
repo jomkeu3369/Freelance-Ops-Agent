@@ -40,10 +40,9 @@ test('typed BYOK admission errors reach the preserved-draft chat and terminal pr
 
 test('per-run personal cost estimates use exact conservative Standard arithmetic, never free unknown prices', async () => {
   const {byokCostEstimate}=await import('../app/lib/byok-presentation.mjs');
-  const now=Date.parse('2026-10-05T13:00:00Z');
-  const expected={'gpt-6-luna':'0.04275','gpt-6-sol':'0.855','gpt-6.1-sol':'0.855','gpt-6-astra':'4.275','gpt-5.6-luna':'0.0951','gpt-5.6-terra':'0.951','gpt-5.6-sol':'1.71'};
+  const expected={'gpt-6-luna':'0.04275','gpt-6-sol':'0.855','gpt-6.1-sol':'0.855','gpt-6-astra':'4.275','gpt-5.6-luna':'0.0951','gpt-5.6-terra':'0.951'};
   for(const [model,maxUsd] of Object.entries(expected)){
-    const estimate=byokCostEstimate('OPENAI',model,now);
+    const estimate=byokCostEstimate('OPENAI',model);
     assert.equal(estimate.maxUsd,maxUsd);
     assert.equal(estimate.inputTokens,150000);
     assert.equal(estimate.outputTokens,48000);
@@ -51,10 +50,9 @@ test('per-run personal cost estimates use exact conservative Standard arithmetic
     assert.equal(estimate.durationSeconds,180);
     assert.equal(estimate.sourceUrl,`https://developers.openai.com/api/docs/models/${model}`);
   }
-  for(const model of ['unknown','gpt-6-luna-extended','gpt-6.1-sol:fast','__proto__','toString',''])assert.equal(byokCostEstimate('OPENAI',model,now),null);
-  assert.equal(byokCostEstimate('GEMINI','gpt-6-luna',now),null);
-  assert.equal(byokCostEstimate('OPENAI','gpt-6-luna',NaN),null);
-  assert.equal(byokCostEstimate('OPENAI','gpt-5.6-sol',Date.parse('2026-11-22T00:00:00Z')),null);
+  for(const model of ['unknown','gpt-6-luna-extended','gpt-6.1-sol:fast','__proto__','toString',''])assert.equal(byokCostEstimate('OPENAI',model),null);
+  assert.equal(byokCostEstimate('GEMINI','gpt-6-luna'),null);
+  assert.equal(byokCostEstimate('OPENAI','gpt-5.6-sol'),null);
 });
 
 test('full analysis and personal START retain the shared non-input caps', async () => {

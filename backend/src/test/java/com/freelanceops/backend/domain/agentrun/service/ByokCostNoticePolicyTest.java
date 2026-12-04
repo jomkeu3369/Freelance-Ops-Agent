@@ -45,22 +45,14 @@ class ByokCostNoticePolicyTest {
     }
 
     @Test
-    void noticeBackedScopeCannotCrossTheKnownPromotionalReviewBoundary() {
-        var review = PlatformSpendTariff.PROMOTION_REVIEW_AT;
-        assertThat(
-                        ByokCostNoticePolicy.deadline(
-                                ByokCostNoticePolicy.VERSION,
-                                selection("gpt-5.6-sol"),
-                                review.minusSeconds(30),
-                                180))
-                .isEqualTo(review);
+    void retiredModelCannotStartWithPersonalKey() {
         assertThatThrownBy(
                         () ->
                                 ByokCostNoticePolicy.deadline(
                                         ByokCostNoticePolicy.VERSION,
                                         selection("gpt-5.6-sol"),
-                                        review,
+                                        now,
                                         180))
-                .isInstanceOf(ByokExecutionException.class);
+                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
     }
 }

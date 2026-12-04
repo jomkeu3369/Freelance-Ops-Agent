@@ -10,9 +10,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * 표준 텍스트 단가는 docs/testing/model-catalog-2026-10-05.md를 따른다. 재시도·재개·정산에서 기존 버전을 계속 읽을 수 있도록 유지한다.
@@ -22,8 +22,8 @@ public final class PlatformSpendTariff {
     public static final String TEXT_VERSION = "platform-ai-2026-10-05-v2";
     public static final String VERSION = "platform-ai-2026-10-22-v3";
     public static final String MODEL_IDS =
-            "gpt-6-luna,gpt-6-sol,gpt-6.1-sol,gpt-6-astra,gpt-5.6-luna,gpt-5.6-terra,gpt-5.6-sol";
-    public static final Instant PROMOTION_REVIEW_AT = Instant.parse("2026-11-22T00:00:00Z");
+            "gpt-6-luna,gpt-6-sol,gpt-6.1-sol,gpt-6-astra,gpt-5.6-luna,gpt-5.6-terra";
+    private static final Set<String> OFFERED = Set.of(MODEL_IDS.split(","));
     private static final BigDecimal MILLION = new BigDecimal("1000000");
 
     public record Tariff(
@@ -49,21 +49,31 @@ public final class PlatformSpendTariff {
                     "gpt-6-astra", rate("10", "1", "12.50", "50"),
                     "gpt-5.6-luna", LEGACY.get("gpt-5.6-luna"),
                     "gpt-5.6-terra", LEGACY.get("gpt-5.6-terra"),
+                    // 신규 실행은 받지 않는다. 과거 실행의 비용 계산에만 사용한다.
                     "gpt-5.6-sol", rate("4", ".40", "5", "20"));
     private static final Map<String, Map<String, Tariff>> VERSIONS =
             Map.of(LEGACY_VERSION, LEGACY, TEXT_VERSION, CURRENT, VERSION, CURRENT);
 
     private PlatformSpendTariff() {}
 
+    public static boolean isOffered(String model) {
+        return model != null && OFFERED.contains(model);
+    }
+
     public static void requirePriceable(Provider provider, String model) {
+        if (!isOffered(model)) throw unpriced();
         tariff(provider, model, VERSION);
+    }
+
+    private static ResponseStatusException unpriced() {
+        return new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Model has no approved platform monetary tariff");
     }
 
     public static Tariff tariff(Provider provider, String model, String version) {
         Tariff rate = VERSIONS.getOrDefault(version == null ? "" : version, Map.of()).get(model);
         if (provider != Provider.OPENAI || rate == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Model has no approved platform monetary tariff");
+            throw unpriced();
         }
         return rate;
     }
@@ -75,14 +85,6 @@ public final class PlatformSpendTariff {
             throw new ResponseStatusException(
                     HttpStatus.UNPROCESSABLE_CONTENT,
                     "Selected model requires LOW, MEDIUM or HIGH reasoning");
-        }
-    }
-
-    public static void requireCurrentPrice(String model, Instant now) {
-        if ("gpt-5.6-sol".equals(model) && !now.isBefore(PROMOTION_REVIEW_AT)) {
-            throw new ResponseStatusException(
-                    HttpStatus.SERVICE_UNAVAILABLE,
-                    "Model promotional tariff requires operator review");
         }
     }
 

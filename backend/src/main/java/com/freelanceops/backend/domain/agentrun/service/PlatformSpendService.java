@@ -70,8 +70,6 @@ public class PlatformSpendService {
         Instant now = repository.databaseTime();
         if (now == null) throw new IllegalStateException("Database clock unavailable");
         Period period = Period.at(now);
-        if (selection.credentialId() == null)
-            PlatformSpendTariff.requireCurrentPrice(selection.model(), now);
         var caps = repository.findEnabledModelCaps(selection.provider().name(), selection.model());
         if (caps.isEmpty() || caps.getFirst().signum() <= 0)
             throw new PlatformSpendUnavailableException();

@@ -64,11 +64,8 @@ TARIFFS = {
     (Provider.OPENAI, "gpt-6-sol"): Tariff(Decimal("2"), Decimal(".20"), Decimal("2.50"), Decimal("10")),
     (Provider.OPENAI, "gpt-6.1-sol"): Tariff(Decimal("2"), Decimal(".10"), Decimal("2.50"), Decimal("10")),
     (Provider.OPENAI, "gpt-6-astra"): Tariff(Decimal("10"), Decimal("1"), Decimal("12.50"), Decimal("50")),
-    (Provider.OPENAI, "gpt-5.6-sol"): Tariff(Decimal("4"), Decimal(".40"), Decimal("5"), Decimal("20")),
 }
 TARIFF_VERSIONS = {LEGACY_TARIFF_VERSION: LEGACY_TARIFFS, TEXT_TARIFF_VERSION: TARIFFS, TARIFF_VERSION: TARIFFS}
-# 이 날짜 이후의 호출은 Sol 프로모션 요금을 다시 검토해야 한다.
-PROMOTION_REVIEW_AT = datetime(2026, 11, 22, tzinfo=UTC)
 
 
 def validate_reasoning(selection: ModelSelection) -> None:
@@ -139,8 +136,6 @@ class PlatformSpendLedger:
         tariff = TARIFF_VERSIONS[self.budget.tariff_version].get((selection.provider, selection.model))
         if tariff is None and not byok:
             raise PlatformBudgetError("PLATFORM_MODEL_UNPRICED")
-        if not byok and selection.model == "gpt-5.6-sol" and datetime.now(UTC) >= PROMOTION_REVIEW_AT:
-            raise PlatformBudgetError("PLATFORM_TARIFF_REVIEW_REQUIRED")
         if output_limit < 1:
             raise PlatformBudgetError("PLATFORM_OUTPUT_LIMIT_REQUIRED")
         # 텍스트 요청의 전체 바이트 크기로 입력 토큰 상한을 보수적으로 계산한다.

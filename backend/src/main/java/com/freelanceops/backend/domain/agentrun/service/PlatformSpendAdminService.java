@@ -135,7 +135,10 @@ public class PlatformSpendAdminService {
         // the same lock so a run observes one coherent set of budgets/caps, never a partial edit.
         var base = repository.findSettings(write);
         if (base == null) throw new IllegalStateException("Platform spending settings unavailable");
-        List<PlatformModelCapResponse> models = repository.listModelCaps();
+        List<PlatformModelCapResponse> models =
+                repository.listModelCaps().stream()
+                        .filter(cap -> PlatformSpendTariff.isOffered(cap.model()))
+                        .toList();
         return new Settings(
                 "USD",
                 base.accountWeekUsd(),

@@ -32,15 +32,12 @@ const rates = Object.freeze({
   "gpt-6.1-sol": { input: 250000000n, output: 1000000000n },
   "gpt-6-astra": { input: 1250000000n, output: 5000000000n },
   "gpt-5.6-luna": { input: 25000000n, output: 120000000n },
-  "gpt-5.6-terra": { input: 250000000n, output: 1200000000n },
-  "gpt-5.6-sol": { input: 500000000n, output: 2000000000n, reviewAt: Date.parse("2026-11-22T00:00:00Z") }
+  "gpt-5.6-terra": { input: 250000000n, output: 1200000000n }
 });
 
-export function byokCostEstimate(provider, model, now = Date.now()) {
-  if (provider !== "OPENAI" || typeof model !== "string" || !Object.hasOwn(rates, model) || !Number.isFinite(now))
-    return null;
+export function byokCostEstimate(provider, model) {
+  if (provider !== "OPENAI" || typeof model !== "string" || !Object.hasOwn(rates, model)) return null;
   const rate = rates[model];
-  if (rate.reviewAt !== undefined && now >= rate.reviewAt) return null;
   const units = (150000n * rate.input + 48000n * rate.output + 999999n) / 1000000n;
   const whole = units / 100000000n;
   const fraction = (units % 100000000n).toString().padStart(8, "0").replace(/0+$/, "");
