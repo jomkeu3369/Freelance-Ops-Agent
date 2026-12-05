@@ -12,6 +12,8 @@
 
 </div>
 
+[![Freelance Ops 서비스 소개](docs/assets/readme/landing-overview.png)](https://www.freelance-ops.site)
+
 - **금액은 코드가 계산합니다.** Spring이 `BigDecimal`로 계산하고, 사용자가 항목별 근거와 가정을 검토해 발행합니다. [견적 설계](docs/adr/0019-immutable-grounded-quotation.md)
 - **기준에 못 미친 자동화에는 결정권을 주지 않았습니다.** 로컬 라우터는 승격 기준에 미달해 선택적 비교(shadow)에만 연결합니다. [라우팅 평가](#1-로컬-라우팅-평가와-정정)
 - **틀린 평가는 바로잡았습니다.** 평가 입력의 불일치를 재현해 BM25 + encoder RRF의 macro-F1을 0.488에서 0.614로 정정했습니다. [정정 전후 비교](docs/testing/hybrid-router-standalone-evaluation.md#2026-12-04-정정)
@@ -33,6 +35,30 @@
 | 2. AI 분석 | 부족한 정보 질문에 답변 | 요구사항·근거 정리. 불확실하면 실행을 멈추고 질문(HITL) |
 | 3. 견적 검토·발행 | 핵심·권장·확장 3안 비교 후 발행 | 금액은 규칙 기반 계산, 발행본은 수정 불가 버전으로 보존 |
 | 4. 결과 기록 | 실제 매출·비용·공수 입력 | 견적과 실제 결과 비교 |
+
+## 주요 화면
+
+### 로그인
+
+![로그인 화면](docs/assets/readme/login-screen.png)
+
+### 대화로 요구사항 검토
+
+문의와 AI 분석 결과를 같은 작업 공간에서 확인합니다. 작성 중인 내용은 대화 하단에 이어집니다.
+
+![대화와 분석 결과](docs/assets/readme/chat-analysis.png)
+
+### 개인 AI 연결
+
+실행 전에 사용할 모델과 개인 키의 예상 비용·실행 한도를 확인합니다. 실제 사용료는 연결한 제공사 계정에 청구됩니다.
+
+![개인 키 비용과 실행 한도 안내](docs/assets/readme/personal-key-cost-notice.png)
+
+### 나만의 AI 동료
+
+원하는 말투·판단 성향을 입력하고, 무료 미리보기에서 해석된 설정을 확인합니다.
+
+<img src="docs/assets/readme/custom-pets.png" alt="AI 동료 설정 미리보기" width="390" />
 
 ---
 
