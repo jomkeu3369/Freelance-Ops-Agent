@@ -146,14 +146,14 @@ test("restored missing, retired or unreadable personal connections remain explic
 
 test("restored choices invoke nothing until explicit send and use the selected model/connection", async () => {
   for (const credentialId of ["", "chosen"]) {
-    const f = workbench({ provider: "OPENAI", model: "gpt-5.6-luna", credentialId }, [{ id: "chosen", provider: "OPENAI", model: "gpt-5.6-sol" }]);
+    const f = workbench({ provider: "OPENAI", model: "gpt-5.6-luna", credentialId }, [{ id: "chosen", provider: "OPENAI", model: "gpt-5.6-terra" }]);
     assert.equal(f.analysis.canSendAI, true);
     f.controls.onModelChange("gpt-6-sol");
     f.controls.onCredentialChange("chosen");
     assert.equal(f.changes.length, 2);
     assert.equal(f.starts.length, 0);
     assert.equal(await f.analysis.onSendMessage("Synthetic message"), true);
-    assert.deepEqual(Array.from(f.starts[0].slice(0, 3)), ["OPENAI", credentialId ? "gpt-5.6-sol" : "gpt-5.6-luna", credentialId || undefined]);
+    assert.deepEqual(Array.from(f.starts[0].slice(0, 3)), ["OPENAI", credentialId ? "gpt-5.6-terra" : "gpt-5.6-luna", credentialId || undefined]);
   }
 });
 
@@ -171,7 +171,7 @@ test("a restored unavailable model remains selected and blocked instead of silen
 test("losing agent.run permission blocks restored model and personal-key choices without executing or resetting them", async () => {
   for (const credentialId of ["", "chosen"]) {
     const selection = { provider: "OPENAI", model: "gpt-5.6-luna", credentialId };
-    const connections = [{ id: "chosen", provider: "OPENAI", model: "gpt-5.6-sol" }];
+    const connections = [{ id: "chosen", provider: "OPENAI", model: "gpt-5.6-terra" }];
     const f = workbench(selection, connections, false, { permissions: [] });
     assert.equal(f.analysis.canRun, false);
     assert.equal(f.analysis.canSendAI, false);
@@ -191,7 +191,7 @@ test("unconfirmed pet mutations block restored platform and personal-key executi
   for (const petMutation of ["pending", "failed"]) for (const credentialId of ["", "chosen"]) {
     const f = workbench(
       { provider: "OPENAI", model: "gpt-5.6-luna", credentialId },
-      [{ id: "chosen", provider: "OPENAI", model: "gpt-5.6-sol" }],
+      [{ id: "chosen", provider: "OPENAI", model: "gpt-5.6-terra" }],
       false,
       { petMutation }
     );

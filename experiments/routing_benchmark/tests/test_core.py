@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 from routing_benchmark import operational_replay
 from routing_benchmark.config import load_config
@@ -26,6 +27,23 @@ def test_config_has_five_routes() -> None:
     assert config.router_b["model_id"] == "gpt-5.6-luna"
     assert len(config.judges["models"]) == 3
     assert config.router_b["model_id"] not in config.judges["models"]
+
+
+def test_benchmark_and_runtime_read_the_same_route_descriptions() -> None:
+    root = Path(__file__).parents[1]
+    config = load_config(root / "config.json")
+    runtime = root.parents[1] / "agent" / "resources" / "routing" / "route_descriptions.json"
+
+    assert (root / config.routes_path).resolve() == runtime.resolve()
+    assert config.routes == json.loads(runtime.read_text(encoding="utf-8"))
+
+
+def test_config_rejects_an_inline_copy_of_route_descriptions(tmp_path: Path) -> None:
+    config_path = tmp_path / "config.json"
+    config_path.write_text(json.dumps({"routes": {}}), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="routes_path"):
+        load_config(config_path)
 
 
 def test_direct_tool_fixtures_are_unique() -> None:

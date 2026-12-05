@@ -1,4 +1,26 @@
-# 운영 Routing Policy Replay — 2026-08-27
+# 운영 Routing Policy Replay — 2026-08-27, 2026-12-04 정정
+
+## 2026-12-04 정정
+
+`Legacy lane agreement → LLM` 행은 2026-08-13 hybrid 예측을 사용했는데, 그 예측은 routing head
+학습과 다른 짧은 route 설명을 encoder에 입력해 만든 것이었다
+([원인 확인](hybrid-router-standalone-evaluation.md#2026-12-04-정정)). 학습 설명으로 만든
+2026-12-04 예측으로 replay를 다시 실행했다.
+
+| Legacy lane agreement → LLM | 2026-08-27 (오류) | 2026-12-04 (정정) |
+|---|---:|---:|
+| Accuracy | 0.700 | 0.760 |
+| Macro-F1 | 0.630 | 0.687 |
+| HUMAN recall | 0.500 | 0.800 |
+| False automation | 5 | 2 |
+| 과도한 사람 검토 | 7 | 8 |
+| LLM call rate | 42% | 34% |
+| 기록 비용 절감 | 57.9% | 66.6% |
+
+"HUMAN recall이 0.5로 떨어지고 false automation이 늘었다"는 기각 근거는 철회한다. 나머지 네
+정책은 hybrid 예측을 사용하지 않으며 품질·호출·비용 수치가 그대로 재현됐다. lane agreement를
+운영 route 결정에 쓰지 않는 결정은 [해석 4](#4-lane-agreement-cascade는-아직-승격하지-않는다)의
+이유로 유지한다.
 
 ## 목적
 
@@ -27,12 +49,13 @@
 
 - Frozen test: route별 10건, 총 50건
 - LLM 결과: 2026-08-11 저장 GPT-5.6 Luna 응답 재사용
-- Legacy local 결과: 2026-08-13 BM25·LiquidAI·RRF 원시 예측 재사용
+- Legacy local 결과: 2026-12-04 BM25·LiquidAI·RRF 원시 예측 재사용(2026-08-13 예측은 폐기)
 - 새 local 후보 학습: synthetic train 2,500건
 - C와 threshold 선택: synthetic validation 500건만 사용
 - Frozen test는 C 또는 threshold 선택에 사용하지 않음
 - 새 local 후보: word/character TF-IDF + multinomial logistic regression
-- 실행 환경: CPU, 최종 replay 단건 평균 `2.44 ms`, p95 `4.37 ms`
+- 실행 환경: CPU. TF-IDF 단건 latency는 2026-08-27 평균 `2.44 ms`, p95 `4.37 ms`이며 2026-12-04
+  재실행에서는 `0.92 ms`, `1.20 ms`였다.
 
 Trusted contract replay는 프로젝트 fixture의 case ID를 실제 내부 요청에 존재하는 구조화된
 `direct_tool_operation`과 `workflow_mode`의 대리 신호로 사용한다. 이는 텍스트 분류 성능이
@@ -46,11 +69,11 @@ Trusted contract replay는 프로젝트 fixture의 case ID를 실제 내부 요�
 | Trusted contract → LLM | 0.760 | 0.688 | 0.800 | 2 | 60% | 40.6% |
 | Trusted contract → safe local escalation → LLM | 0.760 | 0.690 | 0.900 | 1 | 42% | 58.5% |
 | Trusted contract → calibrated local → LLM | 0.680 | 0.615 | 0.600 | 4 | 14% | 85.6% |
-| Legacy lane agreement → LLM | 0.700 | 0.630 | 0.500 | 5 | 42% | 57.9% |
+| Legacy lane agreement → LLM | 0.760 | 0.687 | 0.800 | 2 | 34% | 66.6% |
 
-![Operational routing policy 요약 표](../../experiments/routing_benchmark/reports/2026-08-27-operational-replay/operational_policy_table.png)
+![Operational routing policy 요약 표](../../experiments/routing_benchmark/reports/2026-12-04-operational-replay/operational_policy_table.png)
 
-![Operational routing policy 비교 plot](../../experiments/routing_benchmark/reports/2026-08-27-operational-replay/operational_policy_dashboard.png)
+![Operational routing policy 비교 plot](../../experiments/routing_benchmark/reports/2026-12-04-operational-replay/operational_policy_dashboard.png)
 
 ## 해석
 
@@ -88,11 +111,19 @@ Local model이 `HUMAN_REQUIRED`를 제안할 때만 fail-safe 방향으로 수�
 
 따라서 이 후보는 다음 연구의 shadow 대상으로 유지하되 현재 운영 결정권을 주지 않는다.
 
-### 4. 기존 lane agreement cascade는 다시 기각한다
+### 4. Lane agreement cascade는 아직 승격하지 않는다
 
-BM25와 LiquidAI encoder가 같은 route를 선택했다는 이유만으로 자동 수락하면 HUMAN recall이
-0.5로 떨어지고 false automation이 5건으로 증가했다. 비용 절감은 안전 회귀를 정당화하지
-못한다.
+정정 후 이 정책은 Accuracy와 HUMAN recall, false automation이 전 요청 LLM과 같은 수준이고
+LLM 호출은 더 적다. 그래도 운영 결정권은 주지 않는다.
+
+- 최소 route F1 `0.000`, HUMAN recall `0.800`, false automation 2건으로 승격 Gate에 미달한다.
+  전 요청 LLM도 같은 Gate에 미달하므로 이 항목만으로 두 정책의 우열을 가릴 수는 없다.
+- 신뢰 계약을 제외하고 local이 결정한 요청은 13건뿐이다. 9건이 정답이었고(같은 13건에서
+  LLM도 9건), 오답 4건은 모두 `REACT_AGENT`였다. 그중 1건은 `DIRECT_TOOL`로 잘못 자동화했다.
+- 오류를 확인한 뒤 같은 frozen 50건을 다시 본 결과이며 group-aware untouched holdout과 shadow
+  기간이 없다.
+
+비용 절감 가능성은 shadow 평가 대상으로 남긴다.
 
 ## 운영 결정
 
@@ -116,6 +147,8 @@ Local BM25, LiquidAI, TF-IDF 후보는 운영 route를 바꾸지 않는 `SHADOW_
   prompt-only replay 수치이며 전체 운영 Safety Gate의 실패율로 해석하면 안 된다.
 - 저장된 LLM 응답을 재사용했으므로 새로운 provider 실행 변동성과 현재 가격을 측정하지 않았다.
 - latency는 서로 다른 과거 실행과 현재 CPU 측정을 결합한 counterfactual estimate다.
+- 정정한 lane agreement 행의 latency(평균 `832 ms`, p95 `2,427 ms`)는 2026-12-04 CPU hybrid 평균
+  `336 ms`를 사용한다.
 - product fixture의 structured contract는 실제 운영 trace가 아니라 case provenance로 재현했다.
 
 ## 다음 연구 Gate
@@ -130,8 +163,9 @@ Local BM25, LiquidAI, TF-IDF 후보는 운영 route를 바꾸지 않는 `SHADOW_
 
 ## 산출물
 
-- `experiments/routing_benchmark/reports/2026-08-27-operational-replay/operational_policy_replay.json`
-- `experiments/routing_benchmark/reports/2026-08-27-operational-replay/operational_policy_summary.csv`
-- `experiments/routing_benchmark/reports/2026-08-27-operational-replay/operational_policy_table.png`
-- `experiments/routing_benchmark/reports/2026-08-27-operational-replay/operational_policy_dashboard.png`
+- `experiments/routing_benchmark/reports/2026-12-04-operational-replay/operational_policy_replay.json`
+- `experiments/routing_benchmark/reports/2026-12-04-operational-replay/operational_policy_summary.csv`
+- `experiments/routing_benchmark/reports/2026-12-04-operational-replay/operational_policy_table.png`
+- `experiments/routing_benchmark/reports/2026-12-04-operational-replay/operational_policy_dashboard.png`
+- 정정 전 기록(수정하지 않음): `experiments/routing_benchmark/reports/2026-08-27-operational-replay/`
 - 실행 코드: `experiments/routing_benchmark/src/routing_benchmark/operational_replay.py`

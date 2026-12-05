@@ -34,8 +34,7 @@ export const configuredModelOptions: Record<Provider, string[]> = {
           "gpt-6.1-sol",
           "gpt-6-astra",
           "gpt-5.6-luna",
-          "gpt-5.6-terra",
-          "gpt-5.6-sol"
+          "gpt-5.6-terra"
         ].filter((model, index, models) => models.indexOf(model) === index)
 };
 

@@ -44,10 +44,10 @@
 
 ## 검색·라우팅 연구
 
-- [Hybrid Router 단독 평가 — 2026-08-13](hybrid-router-standalone-evaluation.md)
+- [Hybrid Router 단독 평가 — 2026-08-13, 2026-12-04 정정](hybrid-router-standalone-evaluation.md)
 - [Retrieval Answerability Pipeline 평가와 도입 결정](retrieval-answerability-pipeline.md)
 - [Local Router 분포 이동·OOD 평가 — 2026-08-27](routing-distribution-shift-ood-2026-08-27.md)
-- [운영 Routing Policy Replay — 2026-08-27](routing-operational-policy-replay-2026-08-27.md)
+- [운영 Routing Policy Replay — 2026-08-27, 2026-12-04 정정](routing-operational-policy-replay-2026-08-27.md)
 - [실서비스 Routing 관측·검토 파이프라인 — 2026-08-27](routing-production-shadow-collector-2026-08-27.md)
 - [Routing Review Canary 판정력 연구 — 2026-08-27](routing-review-canary-power-2026-08-27.md)
 - [Routing Review 순차 Canary 판정 연구 — 2026-08-27](routing-review-canary-sequential-2026-08-27.md)

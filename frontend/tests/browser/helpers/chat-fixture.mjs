@@ -18,7 +18,7 @@ export function requestBarrier() {
 }
 
 export async function fixture(page) {
-  const fixtureModels = [...new Set([process.env.NEXT_PUBLIC_DEFAULT_MODEL || "gpt-5.6-luna", ...(process.env.NEXT_PUBLIC_OPENAI_MODELS || "gpt-6-luna,gpt-6-sol,gpt-6.1-sol,gpt-6-astra,gpt-5.6-luna,gpt-5.6-terra,gpt-5.6-sol").split(",").map(value => value.trim()).filter(Boolean)])];
+  const fixtureModels = [...new Set([process.env.NEXT_PUBLIC_DEFAULT_MODEL || "gpt-5.6-luna", ...(process.env.NEXT_PUBLIC_OPENAI_MODELS || "gpt-6-luna,gpt-6-sol,gpt-6.1-sol,gpt-6-astra,gpt-5.6-luna,gpt-5.6-terra").split(",").map(value => value.trim()).filter(Boolean)])];
   const usage = { unit: "CREDITS", periodType: "WEEKLY", limit: 100, used: 0, reserved: 0, remaining: 100, resetAt: "2026-10-11T15:00:00Z", period: "2026-10-05", timezone: "Asia/Seoul", epoch: 1, canManage: false, modelRates: fixtureModels.map(model => ({ provider: "OPENAI", model, credits: model.includes("terra") ? 100 : 10, enabled: true })), pricingUpdatedAt: "2026-10-04T12:00:00.123456Z" };
   const state = { usage, usageStatus: 200, starts: [], history: [], run: null, policy: { workspaceId: "local-space", defaultTaxRate: .1, defaultRiskBufferRate: .1, maximumDiscountRate: .1, version: 1 }, proposal: null, confirms: 0, blocked: [], permissions: ["project.read", "agent.run", "agent.cancel", "agent.respond", "quotation.read", "quotation.write"], startFailures: 0, resumeFailures: 0, resumes: [], streamFailures: 0, streamRequests: 0, events: null };
   Object.assign(state, { projects: [{ ...project }], projectRuns: {}, projectHistory: {}, pastRuns: {}, connections: [], runReads: [], latestReads: [], startProjects: [], cancels: [], writes: [], nextLatestRead: null, nextRunRead: null, nextStart: null, nextCancel: null });

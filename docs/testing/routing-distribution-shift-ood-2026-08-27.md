@@ -94,7 +94,8 @@ Trusted Safety/Authority Gate
 ```
 
 새 local classifier, confidence gate, TF-IDF OOD gate와 기존 lane agreement는 모두 운영 route를
-바꿀 수 없다.
+바꿀 수 없다. lane agreement의 replay 수치는
+[2026-12-04에 정정](routing-operational-policy-replay-2026-08-27.md#2026-12-04-정정)했다.
 
 ## Shadow telemetry 보강
 

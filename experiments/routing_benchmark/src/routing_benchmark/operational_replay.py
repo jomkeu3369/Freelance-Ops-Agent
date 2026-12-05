@@ -200,7 +200,7 @@ def _evaluate_policy(name: str, cases: list[dict[str, Any]], llm_predictions: di
             latencies.append(float(prediction["latency_ms"]))
         elif source == "LOCAL_MODEL":
             local_latency = (
-                hybrid_cases[case_id].get("local_latency_ms", 266.632512)
+                hybrid_cases[case_id]["local_latency_ms"]
                 if mode == "legacy_agreement"
                 else local.mean_latency_ms
             )
@@ -297,7 +297,7 @@ def evaluate_operational_replay(ab_report_path: Path, hybrid_report_path: Path, 
             "threshold_min_accepts": MIN_CALIBRATION_ACCEPTS,
             "threshold_selection_used_frozen_test": False,
             "policy_latency_assumption_ms": POLICY_LATENCY_MS,
-            "local_latency_source": "2026-08-13 hybrid CPU mean",
+            "local_latency_source": f"{_portable_path(hybrid_report_path)} runtime.latency_ms_mean",
         },
         "policies": policies,
     }

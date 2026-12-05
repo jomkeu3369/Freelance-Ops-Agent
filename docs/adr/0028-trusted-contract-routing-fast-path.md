@@ -20,8 +20,13 @@ call을 budget에 포함한다.
 결정적으로 처리했을 때 accuracy `0.760`, Macro-F1 `0.688`은 유지되고 LLM call rate는
 100%에서 60%, 저장 응답 기준 비용은 40.6% 감소했다.
 
-같은 실험에서 validation threshold를 적용한 local 자동 routing과 과거 lane agreement는
-HUMAN recall과 false automation을 악화시켰으므로 운영 후보에서 제외됐다.
+같은 실험에서 validation threshold를 적용한 local 자동 routing은 HUMAN recall과 false
+automation을 악화시켰으므로 운영 후보에서 제외됐다.
+
+2026-12-04 정정: 당시 과거 lane agreement도 같은 이유로 제외했으나, 그 수치는 routing head
+학습과 다른 route 설명으로 만든 예측에 근거했다. 학습 설명으로 다시 replay하면 HUMAN recall
+`0.800`과 false automation 2건은 전 요청 LLM과 같고 LLM call rate는 34%였다. 승격 조건은
+충족하지 못하므로 lane agreement를 운영 route 결정에 쓰지 않는 결정은 유지한다.
 
 ## 결정
 
@@ -78,6 +83,7 @@ HUMAN recall과 false automation을 악화시켰으므로 운영 후보에서 �
 - [운영 Shadow Trace 평가 파이프라인](../testing/routing-shadow-trace-pipeline-2026-08-27.md)
 - [Shadow Routing 운영 수집·검토 용량 연구](../testing/routing-shadow-collection-capacity-2026-08-27.md)
 - `experiments/routing_benchmark/reports/2026-08-27-operational-replay/`
+- `experiments/routing_benchmark/reports/2026-12-04-operational-replay/` (lane agreement 정정)
 - `experiments/routing_benchmark/reports/2026-08-27-distribution-shift/`
 - `experiments/routing_benchmark/reports/2026-08-27-shadow-pipeline-smoke/`
 - `experiments/routing_benchmark/reports/2026-08-27-shadow-collection-plan/`

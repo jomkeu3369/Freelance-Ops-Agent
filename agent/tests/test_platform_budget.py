@@ -200,7 +200,6 @@ def test_wire_contract_requires_finite_money_and_aware_expiry():
         ("gpt-6-sol", "0.00022900"),
         ("gpt-6.1-sol", "0.00022500"),
         ("gpt-6-astra", "0.00114500"),
-        ("gpt-5.6-sol", "0.00045800"),
     ]
 )
 async def test_exact_tariffs_separate_cache_read_and_write(model, expected):
@@ -213,6 +212,15 @@ async def test_exact_tariffs_separate_cache_read_and_write(model, expected):
     assert call.usage_known and call.funding_source == "PLATFORM"
     assert call.input_tokens == 100 and call.cached_read_tokens == 40 and call.cache_write_tokens == 2
     assert call.cost_usd == Decimal(expected) <= call.reserved_cost_usd
+
+
+async def test_retired_model_rejected_before_reservation():
+    ledger = PlatformSpendLedger(budget("1"))
+    fake = client(response())
+    with platform_budget_scope(ledger), pytest.raises(PlatformBudgetError, match="PLATFORM_MODEL_UNPRICED"):
+        await OpenAIModelProvider(fake).generate_structured(selection("gpt-5.6-sol"), "offline", max_output_tokens=100)
+    assert not ledger.calls
+    fake.responses.create.assert_not_awaited()
 
 
 @pytest.mark.parametrize("model", ["gpt-6.1-sol", "gpt-6-astra"])

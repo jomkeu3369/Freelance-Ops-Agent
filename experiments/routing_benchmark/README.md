@@ -10,6 +10,7 @@ CUDA 환경의 latency·VRAM은 서로 다른 측정 조건으로 구분한다.
 - A: `LiquidAI/LFM2.5-Encoder-350M-Prompt-Router` + project routing head
 - B: route policy prompt + `gpt-5.6-luna` structured output
 - Routes: `DIRECT_TOOL`, `SIMPLE_LLM`, `REACT_AGENT`, `SUPERVISOR`, `HUMAN_REQUIRED`
+- Route 설명: [`agent/resources/routing/route_descriptions.json`](../../agent/resources/routing/route_descriptions.json). 학습·benchmark·Agent local router가 함께 읽는다.
 - Evaluators: `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.4-nano-2026-03-17`
 - Trace: LangSmith project `freelance-ops-routing-benchmark`
 
@@ -59,7 +60,7 @@ uv run routing-benchmark train-router-a
 uv run routing-benchmark --output-dir reports/latest all --confirm-paid-api
 
 # 저장된 결과를 이용한 무료 operational policy replay와 plot·표 생성
-uv run routing-benchmark --output-dir reports/2026-08-27-operational-replay operational-replay
+uv run routing-benchmark --output-dir reports/<날짜>-operational-replay operational-replay
 
 # group-aware 모델 선택과 OOD selective gate 평가
 uv run routing-benchmark --output-dir reports/2026-08-27-distribution-shift distribution-shift

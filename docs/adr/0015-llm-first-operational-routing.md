@@ -2,6 +2,7 @@
 
 - 상태: Accepted
 - 결정일: 2026-08-13
+- 평가 근거 정정: 2026-12-04 (결정은 유지)
 - 대체: [ADR-0012](0012-hybrid-agent-routing-gateway.md)의 local-first hybrid cascade
 - 보완: [ADR-0028](0028-trusted-contract-routing-fast-path.md)의 trusted contract fast path
 
@@ -10,13 +11,19 @@
 ADR-0012는 BM25와 fine-tuned encoder를 RRF로 결합하고, 두 lane이 불일치하는 경계 요청만 LLM evaluator로 보내 비용을 줄이도록 결정했다. 이후 사람이 검토한 균형 frozen test 50건에서 실제 A1 checkpoint를 포함한 구성을 평가했다.
 
 - BM25: accuracy `0.660`, macro-F1 `0.601`
-- LiquidAI A1 encoder: accuracy `0.360`, macro-F1 `0.339`
-- RRF: accuracy `0.540`, macro-F1 `0.488`
+- LiquidAI A1 encoder: accuracy `0.540`, macro-F1 `0.522`
+- RRF: accuracy `0.660`, macro-F1 `0.614`
 - RRF `REACT_AGENT` F1: `0.000`
-- RRF `HUMAN_REQUIRED` recall: `0.200`
-- lane agreement gate: coverage `0.42`, accepted accuracy `0.8095`
+- RRF `HUMAN_REQUIRED` recall: `0.900`
+- lane agreement gate: coverage `0.46`, accepted accuracy `0.826`
 
-평균 accepted accuracy와 달리 실제 `HUMAN_REQUIRED` 요청 중 두 lane이 같은 비안전 route에 동의한 사례가 있었다. 따라서 lane agreement는 자동 실행을 허용할 충분조건이 아니며, local-first cascade는 V2 초기 운영의 안전 기준을 충족하지 못한다.
+lane agreement로 자동 수락된 오답 4건은 모두 `REACT_AGENT` 요청이었고 그중 1건은 `DIRECT_TOOL`로 잘못 자동화됐다. 따라서 lane agreement는 자동 실행을 허용할 충분조건이 아니며, local-first cascade는 아래 승격 조건을 충족하지 못한다.
+
+### 2026-12-04 정정
+
+위 수치는 정정값이다. 결정 당시에는 routing head 학습과 다른 짧은 route 설명을 encoder에 입력해 encoder `0.360`/`0.339`, RRF `0.540`/`0.488`, RRF `HUMAN_REQUIRED` recall `0.200`, coverage `0.42`, accepted accuracy `0.8095`로 기록했다. 당시 근거로 든 "실제 `HUMAN_REQUIRED` 요청에서 두 lane이 같은 비안전 route에 동의했다"는 사례는 학습 설명으로 실행하면 발생하지 않는다.
+
+결정은 유지한다. RRF는 `REACT_AGENT` F1과 `HUMAN_REQUIRED` recall 조건을 충족하지 못하고 untouched test와 shadow 근거가 없다. 다만 이 frozen 50건은 LLM evaluator의 우위를 확정하지 않는다. 저장된 GPT-5.6 Luna 응답과 RRF의 paired exact McNemar는 `p=0.180`이었고, Luna도 `REACT_AGENT` F1 `0.000`, `HUMAN_REQUIRED` recall `0.800`이었다. 전 요청 LLM 평가는 검증되지 않은 local 자동 확정을 두지 않기 위한 선택이며, LLM 자체의 품질 검증은 별도 과제다.
 
 ## 결정
 

@@ -143,7 +143,8 @@ class PlatformSpendAdminPostgresTest {
         assertThat(settings.spendingEnabled()).isTrue();
         assertThat(settings.maxBudgetUsd()).isGreaterThanOrEqualTo(WEEK);
         assertThat(settings.maxModelRunUsd()).isGreaterThanOrEqualTo(CAP);
-        assertThat(settings.models()).hasSize(7);
+        assertThat(settings.models()).hasSize(6)
+            .noneMatch(model -> model.model().equals("gpt-5.6-sol"));
         assertThat(settings.models()).allSatisfy(model -> {
             assertThat(model.provider()).isEqualTo(Provider.OPENAI);
             assertThat(model.maxRunUsd()).isPositive();
@@ -375,6 +376,7 @@ class PlatformSpendAdminPostgresTest {
         status(400, () -> adminService.changeModel(admin, Provider.GEMINI, MODEL, CAP, true, settings.revision()));
         status(400, () -> adminService.changeModel(admin, Provider.OPENAI, null, CAP, true, settings.revision()));
         status(400, () -> adminService.changeModel(admin, Provider.OPENAI, "not-an-approved-model", CAP, true, settings.revision()));
+        status(400, () -> adminService.changeModel(admin, Provider.OPENAI, "gpt-5.6-sol", CAP, true, settings.revision()));
         status(400, () -> adminService.changeModel(admin, Provider.OPENAI, MODEL, null, true, settings.revision()));
         status(400, () -> adminService.changeModel(admin, Provider.OPENAI, MODEL, CAP, null, settings.revision()));
         status(400, () -> adminService.changeModel(admin, Provider.OPENAI, MODEL, CAP, true, null));
@@ -406,8 +408,7 @@ class PlatformSpendAdminPostgresTest {
         var snapshot = usage.snapshot(user);
         assertThat(snapshot.models()).allSatisfy(model -> {
             assertThat(model.available()).isFalse();
-            // Promotional tariff checks are independent of the budget gate.
-            if (!model.model().equals("gpt-5.6-sol")) assertThat(model.unavailableReason())
+            assertThat(model.unavailableReason())
                 .isEqualTo(scope.equals("ACCOUNT_WEEK") ? "ACCOUNT_BUDGET_EXHAUSTED" : "GLOBAL_BUDGET_EXHAUSTED");
         });
     }

@@ -488,7 +488,9 @@ class PlatformUsagePostgresTest {
 
     @Test
     void catalogueDoesNotClaimProviderAccessOrEnableDisabledSpending() {
-        assertThat(usage.snapshot(user).models()).hasSize(7);
+        assertThat(usage.snapshot(user).models())
+                .hasSize(6)
+                .noneMatch(model -> model.model().equals("gpt-5.6-sol"));
         var disabled =
                 new PlatformUsageService(
                         new JdbcPlatformUsageRepository(

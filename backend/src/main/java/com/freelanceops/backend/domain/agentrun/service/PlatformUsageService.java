@@ -221,6 +221,7 @@ public class PlatformUsageService {
                         .min(available("GLOBAL_WEEK", GLOBAL, period.start(), settings.get(2)));
         List<PlatformUsageModelResponse> models =
                 repository.listModelCaps().stream()
+                        .filter(cap -> PlatformSpendTariff.isOffered(cap.model()))
                         .map(
                                 cap -> {
                                     String id = cap.model();
@@ -232,18 +233,11 @@ public class PlatformUsageService {
                                                     ? "SPENDING_DISABLED"
                                                     : (!active || cap.maxRunUsd().signum() <= 0)
                                                             ? "MODEL_DISABLED"
-                                                            : (id.equals("gpt-5.6-sol")
-                                                                            && !now.isBefore(
-                                                                                    PlatformSpendTariff
-                                                                                            .PROMOTION_REVIEW_AT))
-                                                                    ? "TARIFF_REVIEW_REQUIRED"
-                                                                    : remaining.signum() <= 0
-                                                                            ? "ACCOUNT_BUDGET_EXHAUSTED"
-                                                                            : globalRemaining
-                                                                                                    .signum()
-                                                                                            <= 0
-                                                                                    ? "GLOBAL_BUDGET_EXHAUSTED"
-                                                                                    : null;
+                                                            : remaining.signum() <= 0
+                                                                    ? "ACCOUNT_BUDGET_EXHAUSTED"
+                                                                    : globalRemaining.signum() <= 0
+                                                                            ? "GLOBAL_BUDGET_EXHAUSTED"
+                                                                            : null;
 
                                     var efforts =
                                             List.of("gpt-6.1-sol", "gpt-6-astra").contains(id)

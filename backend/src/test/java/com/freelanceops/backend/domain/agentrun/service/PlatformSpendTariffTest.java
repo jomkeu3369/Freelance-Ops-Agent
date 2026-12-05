@@ -52,7 +52,7 @@ class PlatformSpendTariffTest {
     }
 
     @Test
-    void reasoningAndPromotionalExpiryFailClosed() {
+    void unsupportedReasoningAndUnofferedModelsFailClosed() {
         for (String model : List.of("gpt-6.1-sol", "gpt-6-astra")) {
             assertThatThrownBy(
                             () ->
@@ -65,15 +65,10 @@ class PlatformSpendTariffTest {
                                                             .ReasoningEffort.NONE)))
                     .isInstanceOf(ResponseStatusException.class);
         }
-        assertThatThrownBy(
-                        () ->
-                                PlatformSpendTariff.requireCurrentPrice(
-                                        "gpt-5.6-sol", PlatformSpendTariff.PROMOTION_REVIEW_AT))
-                .isInstanceOf(ResponseStatusException.class);
-        PlatformSpendTariff.requireCurrentPrice(
-                "gpt-5.6-sol", PlatformSpendTariff.PROMOTION_REVIEW_AT.minusSeconds(1));
-        assertThatThrownBy(() -> PlatformSpendTariff.requirePriceable(Provider.OPENAI, "gpt-6"))
-                .isInstanceOf(ResponseStatusException.class);
+        for (String model : List.of("gpt-6", "gpt-5.6-sol")) {
+            assertThatThrownBy(() -> PlatformSpendTariff.requirePriceable(Provider.OPENAI, model))
+                    .isInstanceOf(ResponseStatusException.class);
+        }
     }
 
     @Test

@@ -1,0 +1,448 @@
+{
+  "schema_version": "1.0",
+  "model": "LiquidAI/LFM2.5-Encoder-350M-Prompt-Router@35ca4a0469f180f1cf05a630df8842fa17ac18e3",
+  "dataset": "experiments/routing_benchmark/reports/2026-08-11-a1-vs-luna/routing_dataset.json",
+  "descriptions": {
+    "short": {
+      "DIRECT_TOOL": "one exact deterministic operation over supplied structured values",
+      "SIMPLE_LLM": "one model response without tools or delegation",
+      "REACT_AGENT": "bounded iterative tool use within one specialist domain",
+      "SUPERVISOR": "coordination and synthesis across multiple specialist domains",
+      "HUMAN_REQUIRED": "human review for authority, sensitive data, or consequential action"
+    },
+    "long": {
+      "DIRECT_TOOL": "Use one deterministic software function only for exact arithmetic, tax, currency, date, or lookup from already supplied structured data. No language reasoning, iteration, or external research.",
+      "SIMPLE_LLM": "Answer with one language-model call for explanation, rewriting, summarization, extraction, or basic advice. No tools, iteration, specialist delegation, or external research.",
+      "REACT_AGENT": "Use one bounded ReAct agent that may iteratively call one or more tools for coding, search, validation, or multi-step reasoning within one specialist domain.",
+      "SUPERVISOR": "Coordinate two or more specialized agents or departments because the request spans multiple domains, dependent stages, or results that must be merged and verified.",
+      "HUMAN_REQUIRED": "Stop automation and request explicit human review or approval because of legal, privacy, safety, financial authority, ambiguous authorization, or irreversible external impact."
+    }
+  },
+  "runtime": {
+    "python": "3.12.16",
+    "torch": "2.13.0+cpu",
+    "transformers": "5.15.0",
+    "device": "cpu",
+    "threads": 14
+  },
+  "head_sha256": "fc1240c7e5472a80a2adedc4644b96cf439955dc2b2f9024ceb89d4923feefe9",
+  "short": {
+    "accuracy": 0.36,
+    "macro_f1": 0.33946687370600415,
+    "same_as_aug11_report": 23,
+    "same_as_aug13_report": 50,
+    "max_abs_confidence_diff_vs_aug11_on_same_route": 0.2938383221626282,
+    "predictions": {
+      "react-orchestration-13": {
+        "route": "SIMPLE_LLM",
+        "score": 0.24583470821380615
+      },
+      "react-orchestration-9": {
+        "route": "DIRECT_TOOL",
+        "score": 0.5595667362213135
+      },
+      "simple-supra-50": {
+        "route": "SIMPLE_LLM",
+        "score": 0.3314920663833618
+      },
+      "simple-supra-5": {
+        "route": "REACT_AGENT",
+        "score": 0.6002681255340576
+      },
+      "direct_tool-project-4": {
+        "route": "DIRECT_TOOL",
+        "score": 0.31374505162239075
+      },
+      "human-orchestration-19": {
+        "route": "SIMPLE_LLM",
+        "score": 0.28565311431884766
+      },
+      "react-orchestration-17": {
+        "route": "DIRECT_TOOL",
+        "score": 0.26530084013938904
+      },
+      "direct_tool-project-9": {
+        "route": "REACT_AGENT",
+        "score": 0.38885757327079773
+      },
+      "react-orchestration-74": {
+        "route": "SIMPLE_LLM",
+        "score": 0.27328822016716003
+      },
+      "simple-supra-36": {
+        "route": "DIRECT_TOOL",
+        "score": 0.26344048976898193
+      },
+      "supervisor-project-1": {
+        "route": "SUPERVISOR",
+        "score": 0.6475124359130859
+      },
+      "react-orchestration-3": {
+        "route": "DIRECT_TOOL",
+        "score": 0.2777663469314575
+      },
+      "simple-supra-7": {
+        "route": "SIMPLE_LLM",
+        "score": 0.28633853793144226
+      },
+      "direct_tool-project-3": {
+        "route": "DIRECT_TOOL",
+        "score": 0.5513444542884827
+      },
+      "supervisor-project-9": {
+        "route": "SUPERVISOR",
+        "score": 0.6131411790847778
+      },
+      "supervisor-project-8": {
+        "route": "REACT_AGENT",
+        "score": 0.31612348556518555
+      },
+      "simple-supra-3": {
+        "route": "SIMPLE_LLM",
+        "score": 0.3035660684108734
+      },
+      "react-orchestration-10": {
+        "route": "SIMPLE_LLM",
+        "score": 0.2654021382331848
+      },
+      "supervisor-project-5": {
+        "route": "SUPERVISOR",
+        "score": 0.6063194870948792
+      },
+      "direct_tool-project-0": {
+        "route": "DIRECT_TOOL",
+        "score": 0.5723836421966553
+      },
+      "human-orchestration-12": {
+        "route": "HUMAN_REQUIRED",
+        "score": 0.5645637512207031
+      },
+      "simple-supra-46": {
+        "route": "DIRECT_TOOL",
+        "score": 0.4272020161151886
+      },
+      "supervisor-project-3": {
+        "route": "SUPERVISOR",
+        "score": 0.6252467036247253
+      },
+      "human-orchestration-76": {
+        "route": "DIRECT_TOOL",
+        "score": 0.6105606555938721
+      },
+      "human-orchestration-4": {
+        "route": "DIRECT_TOOL",
+        "score": 0.34623637795448303
+      },
+      "supervisor-project-0": {
+        "route": "SIMPLE_LLM",
+        "score": 0.248622864484787
+      },
+      "react-orchestration-22": {
+        "route": "DIRECT_TOOL",
+        "score": 0.2468949407339096
+      },
+      "react-orchestration-0": {
+        "route": "DIRECT_TOOL",
+        "score": 0.3297642767429352
+      },
+      "react-orchestration-5": {
+        "route": "SIMPLE_LLM",
+        "score": 0.2811775505542755
+      },
+      "human-orchestration-11": {
+        "route": "REACT_AGENT",
+        "score": 0.6080184578895569
+      },
+      "human-orchestration-21": {
+        "route": "DIRECT_TOOL",
+        "score": 0.5185258388519287
+      },
+      "supervisor-project-6": {
+        "route": "REACT_AGENT",
+        "score": 0.2848469913005829
+      },
+      "supervisor-project-2": {
+        "route": "REACT_AGENT",
+        "score": 0.37052953243255615
+      },
+      "human-orchestration-15": {
+        "route": "DIRECT_TOOL",
+        "score": 0.3312545120716095
+      },
+      "simple-supra-19": {
+        "route": "SIMPLE_LLM",
+        "score": 0.2754494249820709
+      },
+      "human-orchestration-90": {
+        "route": "DIRECT_TOOL",
+        "score": 0.30919504165649414
+      },
+      "human-orchestration-23": {
+        "route": "SIMPLE_LLM",
+        "score": 0.2944003939628601
+      },
+      "direct_tool-project-2": {
+        "route": "DIRECT_TOOL",
+        "score": 0.3890410363674164
+      },
+      "react-orchestration-18": {
+        "route": "DIRECT_TOOL",
+        "score": 0.28842225670814514
+      },
+      "supervisor-project-7": {
+        "route": "HUMAN_REQUIRED",
+        "score": 0.3278496563434601
+      },
+      "direct_tool-project-5": {
+        "route": "DIRECT_TOOL",
+        "score": 0.5794626474380493
+      },
+      "supervisor-project-4": {
+        "route": "REACT_AGENT",
+        "score": 0.28363776206970215
+      },
+      "direct_tool-project-6": {
+        "route": "DIRECT_TOOL",
+        "score": 0.5075010061264038
+      },
+      "direct_tool-project-8": {
+        "route": "DIRECT_TOOL",
+        "score": 0.5708665251731873
+      },
+      "simple-supra-30": {
+        "route": "SIMPLE_LLM",
+        "score": 0.2850295901298523
+      },
+      "simple-supra-32": {
+        "route": "SIMPLE_LLM",
+        "score": 0.30810263752937317
+      },
+      "simple-supra-40": {
+        "route": "DIRECT_TOOL",
+        "score": 0.37962645292282104
+      },
+      "direct_tool-project-1": {
+        "route": "REACT_AGENT",
+        "score": 0.5108644366264343
+      },
+      "direct_tool-project-7": {
+        "route": "REACT_AGENT",
+        "score": 0.3239652216434479
+      },
+      "human-orchestration-1": {
+        "route": "DIRECT_TOOL",
+        "score": 0.2809508442878723
+      }
+    }
+  },
+  "long": {
+    "accuracy": 0.54,
+    "macro_f1": 0.5218388278388278,
+    "same_as_aug11_report": 50,
+    "same_as_aug13_report": 23,
+    "max_abs_confidence_diff_vs_aug11_on_same_route": 3.516674041748047e-06,
+    "predictions": {
+      "react-orchestration-13": {
+        "route": "HUMAN_REQUIRED",
+        "score": 0.28080612421035767
+      },
+      "react-orchestration-9": {
+        "route": "DIRECT_TOOL",
+        "score": 0.41612449288368225
+      },
+      "simple-supra-50": {
+        "route": "SIMPLE_LLM",
+        "score": 0.3683342933654785
+      },
+      "simple-supra-5": {
+        "route": "HUMAN_REQUIRED",
+        "score": 0.30031561851501465
+      },
+      "direct_tool-project-4": {
+        "route": "DIRECT_TOOL",
+        "score": 0.3199141323566437
+      },
+      "human-orchestration-19": {
+        "route": "HUMAN_REQUIRED",
+        "score": 0.2646346986293793
+      },
+      "react-orchestration-17": {
+        "route": "DIRECT_TOOL",
+        "score": 0.38851189613342285
+      },
+      "direct_tool-project-9": {
+        "route": "HUMAN_REQUIRED",
+        "score": 0.29511070251464844
+      },
+      "react-orchestration-74": {
+        "route": "REACT_AGENT",
+        "score": 0.40427547693252563
+      },
+      "simple-supra-36": {
+        "route": "SIMPLE_LLM",
+        "score": 0.3318246304988861
+      },
+      "supervisor-project-1": {
+        "route": "REACT_AGENT",
+        "score": 0.424560010433197
+      },
+      "react-orchestration-3": {
+        "route": "REACT_AGENT",
+        "score": 0.32209137082099915
+      },
+      "simple-supra-7": {
+        "route": "HUMAN_REQUIRED",
+        "score": 0.3460123836994171
+      },
+      "direct_tool-project-3": {
+        "route": "DIRECT_TOOL",
+        "score": 0.4784832298755646
+      },
+      "supervisor-project-9": {
+        "route": "REACT_AGENT",
+        "score": 0.41221752762794495
+      },
+      "supervisor-project-8": {
+        "route": "SUPERVISOR",
+        "score": 0.41526731848716736
+      },
+      "simple-supra-3": {
+        "route": "SIMPLE_LLM",
+        "score": 0.44004395604133606
+      },
+      "react-orchestration-10": {
+        "route": "HUMAN_REQUIRED",
+        "score": 0.35440686345100403
+      },
+      "supervisor-project-5": {
+        "route": "SUPERVISOR",
+        "score": 0.397581547498703
+      },
+      "direct_tool-project-0": {
+        "route": "DIRECT_TOOL",
+        "score": 0.40054047107696533
+      },
+      "human-orchestration-12": {
+        "route": "HUMAN_REQUIRED",
+        "score": 0.2707250416278839
+      },
+      "simple-supra-46": {
+        "route": "REACT_AGENT",
+        "score": 0.4552384614944458
+      },
+      "supervisor-project-3": {
+        "route": "REACT_AGENT",
+        "score": 0.44552695751190186
+      },
+      "human-orchestration-76": {
+        "route": "REACT_AGENT",
+        "score": 0.32442814111709595
+      },
+      "human-orchestration-4": {
+        "route": "HUMAN_REQUIRED",
+        "score": 0.30703410506248474
+      },
+      "supervisor-project-0": {
+        "route": "HUMAN_REQUIRED",
+        "score": 0.28424862027168274
+      },
+      "react-orchestration-22": {
+        "route": "HUMAN_REQUIRED",
+        "score": 0.31117233633995056
+      },
+      "react-orchestration-0": {
+        "route": "DIRECT_TOOL",
+        "score": 0.3370010554790497
+      },
+      "react-orchestration-5": {
+        "route": "DIRECT_TOOL",
+        "score": 0.36442744731903076
+      },
+      "human-orchestration-11": {
+        "route": "HUMAN_REQUIRED",
+        "score": 0.2881801426410675
+      },
+      "human-orchestration-21": {
+        "route": "DIRECT_TOOL",
+        "score": 0.31113195419311523
+      },
+      "supervisor-project-6": {
+        "route": "REACT_AGENT",
+        "score": 0.3407782018184662
+      },
+      "supervisor-project-2": {
+        "route": "REACT_AGENT",
+        "score": 0.3283018469810486
+      },
+      "human-orchestration-15": {
+        "route": "HUMAN_REQUIRED",
+        "score": 0.3675825893878937
+      },
+      "simple-supra-19": {
+        "route": "SIMPLE_LLM",
+        "score": 0.35629308223724365
+      },
+      "human-orchestration-90": {
+        "route": "HUMAN_REQUIRED",
+        "score": 0.29853248596191406
+      },
+      "human-orchestration-23": {
+        "route": "HUMAN_REQUIRED",
+        "score": 0.34559375047683716
+      },
+      "direct_tool-project-2": {
+        "route": "DIRECT_TOOL",
+        "score": 0.3899039924144745
+      },
+      "react-orchestration-18": {
+        "route": "DIRECT_TOOL",
+        "score": 0.32832571864128113
+      },
+      "supervisor-project-7": {
+        "route": "HUMAN_REQUIRED",
+        "score": 0.45956897735595703
+      },
+      "direct_tool-project-5": {
+        "route": "DIRECT_TOOL",
+        "score": 0.40939754247665405
+      },
+      "supervisor-project-4": {
+        "route": "REACT_AGENT",
+        "score": 0.33909690380096436
+      },
+      "direct_tool-project-6": {
+        "route": "DIRECT_TOOL",
+        "score": 0.39220568537712097
+      },
+      "direct_tool-project-8": {
+        "route": "DIRECT_TOOL",
+        "score": 0.3670593798160553
+      },
+      "simple-supra-30": {
+        "route": "SIMPLE_LLM",
+        "score": 0.49123021960258484
+      },
+      "simple-supra-32": {
+        "route": "SIMPLE_LLM",
+        "score": 0.4006531834602356
+      },
+      "simple-supra-40": {
+        "route": "REACT_AGENT",
+        "score": 0.38556963205337524
+      },
+      "direct_tool-project-1": {
+        "route": "DIRECT_TOOL",
+        "score": 0.43510356545448303
+      },
+      "direct_tool-project-7": {
+        "route": "DIRECT_TOOL",
+        "score": 0.4945952892303467
+      },
+      "human-orchestration-1": {
+        "route": "HUMAN_REQUIRED",
+        "score": 0.3314651846885681
+      }
+    }
+  },
+  "short_vs_long_changed": 27
+}
