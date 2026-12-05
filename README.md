@@ -18,13 +18,6 @@
 - **기준에 못 미친 자동화에는 결정권을 주지 않았습니다.** 로컬 라우터는 승격 기준에 미달해 선택적 비교(shadow)에만 연결합니다. [라우팅 평가](#1-로컬-라우팅-평가와-정정)
 - **틀린 평가는 바로잡았습니다.** 평가 입력의 불일치를 재현해 BM25 + encoder RRF의 macro-F1을 0.488에서 0.614로 정정했습니다. [정정 전후 비교](docs/testing/hybrid-router-standalone-evaluation.md#2026-12-04-정정)
 
-<table>
-<tr>
-<td width="50%"><a href="docs/assets/readme/ai-analysis-2026-12-04.png"><img src="docs/assets/readme/ai-analysis-2026-12-04.png" alt="예약 웹사이트 제작 문의의 AI 분석 결과와 후속 요청 입력 화면" /></a><br/><sub>AI 분석 · 2026-12-04 로컬 빌드, 합성 데이터</sub></td>
-<td width="50%"><a href="docs/assets/readme/quote-review-2026-12-04.png"><img src="docs/assets/readme/quote-review-2026-12-04.png" alt="예약 사이트 견적의 작업 항목, 가정과 예상 합계를 검토하는 화면" /></a><br/><sub>견적 검토 · 2026-12-04 로컬 빌드, 합성 데이터</sub></td>
-</tr>
-</table>
-
 ## 문제와 흐름
 
 프리랜서가 받는 고객 문의는 짧고 모호합니다. 범위와 비용을 정하려면 요구사항을 정리하고, 빠진 정보를 다시 묻고, 근거 자료와 단가를 연결해야 합니다. 이 과정이 메신저·메모·엑셀에 흩어지면 **"왜 이 금액이 나왔는가"** 를 나중에 설명할 수 없습니다.
@@ -38,27 +31,16 @@
 
 ## 주요 화면
 
-### 로그인
-
-![로그인 화면](docs/assets/readme/login-screen.png)
-
-### 대화로 요구사항 검토
-
-문의와 AI 분석 결과를 같은 작업 공간에서 확인합니다. 작성 중인 내용은 대화 하단에 이어집니다.
-
-![대화와 분석 결과](docs/assets/readme/chat-analysis.png)
-
-### 개인 AI 연결
-
-실행 전에 사용할 모델과 개인 키의 예상 비용·실행 한도를 확인합니다. 실제 사용료는 연결한 제공사 계정에 청구됩니다.
-
-![개인 키 비용과 실행 한도 안내](docs/assets/readme/personal-key-cost-notice.png)
-
-### 나만의 AI 동료
-
-원하는 말투·판단 성향을 입력하고, 무료 미리보기에서 해석된 설정을 확인합니다.
-
-<img src="docs/assets/readme/custom-pets.png" alt="AI 동료 설정 미리보기" width="390" />
+<table>
+<tr>
+<td width="50%" valign="top"><a href="docs/assets/readme/chat-analysis.png"><img src="docs/assets/readme/chat-analysis.png" alt="예약 웹사이트 제작 문의를 AI가 분석해 포함할 작업과 확인할 내용을 정리한 대화 화면" /></a><br/><b>대화로 요구사항 검토</b><br/>AI가 포함할 작업과 견적 전에 확인할 내용을 정리합니다.<br/><sub>2026-10-09 소스 · 합성 데이터</sub></td>
+<td width="50%" valign="top"><a href="docs/assets/readme/quote-review-2026-12-04.png"><img src="docs/assets/readme/quote-review-2026-12-04.png" alt="예약 사이트 견적의 작업 항목, 가정과 예상 합계를 검토하는 화면" /></a><br/><b>견적 검토</b><br/>항목별 단가·가정을 확인하고, 합계는 코드가 계산합니다.<br/><sub>2026-12-04 로컬 빌드 · 합성 데이터</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="docs/assets/readme/personal-key-cost-notice.png"><img src="docs/assets/readme/personal-key-cost-notice.png" alt="개인 키 실행 전 모델, 예상 비용과 실행 한도를 안내하는 화면" /></a><br/><b>개인 AI 연결</b><br/>실행 전에 모델과 예상 비용·실행 한도를 보여 줍니다.<br/><sub>2026-10-09 소스 · 합성 데이터</sub></td>
+<td width="50%" valign="top" align="center"><a href="docs/assets/readme/custom-pets.png"><img src="docs/assets/readme/custom-pets.png" alt="원하는 말투와 판단 성향을 입력해 AI 동료를 미리보는 설정 화면" width="200" /></a><br/><b>나만의 AI 동료</b><br/>말투·판단 성향을 입력하고 무료 미리보기로 확인합니다.<br/><sub>2026-10-06 소스</sub></td>
+</tr>
+</table>
 
 ---
 
